@@ -1,0 +1,17 @@
+staged=$(git diff --cached --name-only --diff-filter=ACMR)
+
+# frontend: eslint
+if echo "$staged" | grep -q '^frontend/'; then
+  pnpm --dir frontend lint || exit 1
+fi
+
+# backend: gofmt + golangci-lint
+if echo "$staged" | grep -q '^backend/.*\.go$'; then
+  unformatted=$(cd backend && gofmt -l .)
+  if [ -n "$unformatted" ]; then
+    echo "These Go files need formatting (run: gofmt -w .):"
+    echo "$unformatted"
+    exit 1
+  fi
+  (cd backend && golangci-lint run ./...) || exit 1
+fi
