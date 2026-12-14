@@ -8,7 +8,9 @@ import (
 	"time"
 
 	"github.com/joho/godotenv"
+	"github.com/mohiramansurovna/hotels/backend/internal/application/catalog"
 	"github.com/mohiramansurovna/hotels/backend/internal/infrastructure/db"
+	"github.com/mohiramansurovna/hotels/backend/internal/infrastructure/repositories"
 	"github.com/mohiramansurovna/hotels/backend/internal/interface/controllers"
 )
 
@@ -29,9 +31,15 @@ func main() {
 
 	healthController := controllers.NewHeealthController(pool)
 
+	hotelsRepo := repositories.NewHotelsRepository(pool)
+	roomsRepo := repositories.NewRoomsRepository(pool)
+
+	catalogService := catalog.NewCatalogService(hotelsRepo, roomsRepo)
+	catalogController := controllers.NewCatalogController(catalogService)
+
 	srv := &http.Server{
 		Addr:              ":" + os.Getenv("APP_PORT"),
-		Handler:           newRouter(healthController),
+		Handler:           newRouter(healthController, catalogController),
 		ReadHeaderTimeout: time.Second * 5,
 	}
 
@@ -50,8 +58,9 @@ func loadEnv() {
 	}
 }
 
-func newRouter(hc *controllers.HealthController) *http.ServeMux {
+func newRouter(hc *controllers.HealthController, cc *controllers.CatalogController) *http.ServeMux {
 	mux := http.NewServeMux()
+	cc.Routes(mux)
 	hc.Routes(mux)
 	return mux
 }
