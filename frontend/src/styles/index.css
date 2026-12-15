@@ -1,0 +1,97 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/bricolage-grotesque';
+@import '@fontsource-variable/figtree';
+
+:root {
+  color-scheme: light;
+  --background: #f3f6f7;
+  --foreground: #10243a;
+  --card: #ffffff;
+  --card-foreground: #10243a;
+  --primary: #0b6b66;
+  --primary-foreground: #ffffff;
+  --secondary: #e1eeec;
+  --secondary-foreground: #0d4f4b;
+  --muted: #e8eef0;
+  --muted-foreground: #526579;
+  --accent: #e1eeec;
+  --accent-foreground: #10243a;
+  --destructive: #b42318;
+  --border: #d6dee3;
+  --input: #bfcbd3;
+  --ring: #0b6b66;
+  --star: #c77d0a;
+  --radius: 0.5rem;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --background: #10191d;
+  --foreground: #e6eef0;
+  --card: #19262b;
+  --card-foreground: #e6eef0;
+  --primary: #69c5bc;
+  --primary-foreground: #102322;
+  --secondary: #25383c;
+  --secondary-foreground: #c3e8e3;
+  --muted: #233238;
+  --muted-foreground: #a4b5bc;
+  --accent: #2b4145;
+  --accent-foreground: #e6eef0;
+  --destructive: #f58b82;
+  --border: #34474d;
+  --input: #41575e;
+  --ring: #72d0c6;
+  --star: #f2bd66;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-star: var(--star);
+  --radius-lg: var(--radius);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-sm: calc(var(--radius) - 4px);
+  --font-sans: 'Figtree Variable', system-ui, sans-serif;
+  --font-display: 'Bricolage Grotesque Variable', 'Figtree Variable', system-ui, sans-serif;
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    transition: background-color 150ms ease, color 150ms ease;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.01em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
