@@ -1,6 +1,7 @@
 import { useLayoutEffect, useState } from 'react'
 import { Moon, Sun } from 'lucide-react'
 import { Link, Outlet, ScrollRestoration } from 'react-router-dom'
+import { useAuth } from '@/features/auth/auth.context'
 import { Button } from '@/shared/components/ui/button.component'
 
 type Theme = 'light' | 'dark'
@@ -12,6 +13,7 @@ function getInitialTheme(): Theme {
 }
 
 export function RootLayout() {
+  const { accessToken, signOut } = useAuth()
   const [theme, setTheme] = useState<Theme>(getInitialTheme)
 
   useLayoutEffect(() => {
@@ -30,10 +32,36 @@ export function RootLayout() {
           >
             Hotels
           </Link>
+          {accessToken ? (
+            <>
+              <Button
+                asChild
+                variant="ghost"
+                className="ml-auto text-primary-foreground hover:bg-primary-foreground/15"
+              >
+                <Link to="/account">Account</Link>
+              </Button>
+              <Button
+                variant="ghost"
+                className="text-primary-foreground hover:bg-primary-foreground/15"
+                onClick={signOut}
+              >
+                Sign out
+              </Button>
+            </>
+          ) : (
+            <Button
+              asChild
+              variant="ghost"
+              className="ml-auto text-primary-foreground hover:bg-primary-foreground/15"
+            >
+              <Link to="/sign-in">Sign in</Link>
+            </Button>
+          )}
           <Button
             variant="ghost"
             size="icon"
-            className="ml-auto text-primary-foreground hover:bg-primary-foreground/15"
+            className="text-primary-foreground hover:bg-primary-foreground/15"
             aria-label="Toggle dark mode"
             aria-pressed={theme === 'dark'}
             title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}

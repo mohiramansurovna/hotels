@@ -19,6 +19,11 @@ export default defineConfig(({ mode }) => {
           changeOrigin: true,
           rewrite: (p) => p.replace(/^\/api/, ''),
         },
+        '/cognito': {
+          target: env.COGNITO_PROXY_TARGET || 'http://localhost:9229',
+          changeOrigin: true,
+          rewrite: (p) => p.replace(/^\/cognito/, ''),
+        },
       },
     },
   }

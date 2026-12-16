@@ -5,13 +5,19 @@ React + Vite + TypeScript, Tailwind v4, shadcn-style components, TanStack Query,
 ## Run
 
 ```bash
-npm install
+pnpm install
 cp .env.example .env
-npm run dev
+pnpm run dev
 ```
 
-Start the Go API on `:8080` first. In dev, calls to `/api/catalog/...` are proxied to `http://localhost:8080/catalog/...`
-(change the target with `API_PROXY_TARGET` in `.env`).
+Start the Go API and Cognito Local on `:8080` and `:9229` first. In dev, `/api` is proxied to the Go API and `/cognito`
+is proxied to Cognito Local (change the targets with `API_PROXY_TARGET` and `COGNITO_PROXY_TARGET` in `.env`).
+
+Set `VITE_COGNITO_CLIENT_ID` in `frontend/.env` to the same Cognito app client ID as the backend's
+`COGNITO_CLIENT_ID`. Use a public app client (no client secret) with `USER_PASSWORD_AUTH` enabled. The app sends the
+returned access token as a Bearer token to the backend's authenticated `GET /me` and `PUT /me` endpoints. Registration and email confirmation are
+handled directly by Cognito; the backend does not provide signup, MFA challenge, or token-refresh endpoints. Access
+tokens are kept in `sessionStorage` and are cleared when the user signs out or closes the browser tab.
 
 ## Things to adjust
 
