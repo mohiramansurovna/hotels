@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/joho/godotenv"
+	"github.com/mohiramansurovna/hotels/backend/internal/application/booking"
 	"github.com/mohiramansurovna/hotels/backend/internal/application/catalog"
 	"github.com/mohiramansurovna/hotels/backend/internal/infrastructure/db"
 	"github.com/mohiramansurovna/hotels/backend/internal/infrastructure/repositories"
@@ -29,17 +30,26 @@ func main() {
 	}
 	defer pool.Close()
 
+	//HEALTH
 	healthController := controllers.NewHeealthController(pool)
 
+	//CATALOG
 	hotelsRepo := repositories.NewHotelsRepository(pool)
 	roomsRepo := repositories.NewRoomsRepository(pool)
 
 	catalogService := catalog.NewCatalogService(hotelsRepo, roomsRepo)
 	catalogController := controllers.NewCatalogController(catalogService)
 
+	//BOOKING
+	bookingsRepo := repositories.NewBookingsRepository(pool)
+	createBookTxRunner := db.NewTxRunner(pool)
+
+	createBookingUseCase := booking.NewCreateBookingUseCase(roomsRepo, bookingsRepo, createBookTxRunner)
+	bookingsController := controllers.NewBookingsController(createBookingUseCase)
+
 	srv := &http.Server{
 		Addr:              ":" + os.Getenv("APP_PORT"),
-		Handler:           newRouter(healthController, catalogController),
+		Handler:           newRouter(healthController, catalogController, bookingsController),
 		ReadHeaderTimeout: time.Second * 5,
 	}
 
@@ -58,9 +68,10 @@ func loadEnv() {
 	}
 }
 
-func newRouter(hc *controllers.HealthController, cc *controllers.CatalogController) *http.ServeMux {
+func newRouter(hc *controllers.HealthController, cc *controllers.CatalogController, bc *controllers.BookingsController) *http.ServeMux {
 	mux := http.NewServeMux()
 	cc.Routes(mux)
 	hc.Routes(mux)
+	bc.Routes(mux)
 	return mux
 }

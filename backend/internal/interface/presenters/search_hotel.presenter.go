@@ -72,8 +72,8 @@ func presentSearchHotelResult(hotels []hotels.SearchHotelResult) []SearchHotelRe
 			Description:  h.Description,
 			Amenities:    h.Amenities,
 			Photos:       h.Photos,
-			CheckInTime:  ToHttpFromDomain(h.CheckInTime),
-			CheckOutTime: ToHttpFromDomain(h.CheckOutTime),
+			CheckInTime:  HourMinutePresenter(h.CheckInTime),
+			CheckOutTime: HourMinutePresenter(h.CheckOutTime),
 			Rooms:        presentSearchRoomResult(h.Rooms),
 		})
 	}

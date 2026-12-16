@@ -1,19 +1,11 @@
 package presenters
 
 import (
-	"time"
-
 	"github.com/mohiramansurovna/hotels/backend/internal/core/timec"
 )
 
-func ToDomainFromHttp(d string) (timec.Date, error) {
-	parsed, err := time.Parse("2006-01-02", d)
-	if err != nil {
-		return timec.Date{}, err
-	}
+const dateLayout = "2006-01-02"
 
-	return timec.Date{
-		Value: parsed.UTC(),
-	}, nil
-
+func DatePresenter(d timec.Date) string {
+	return d.Value.Format(dateLayout)
 }

@@ -23,7 +23,7 @@ func (s *CatalogService) FindById(ctx context.Context, id string) (hotels.Hotel,
 		return hotels.Hotel{}, []rooms.Room{}, err
 	}
 
-	hotelRooms, err := s.roomsRepo.ListByHotelId(ctx, hotel.ID)
+	hotelRooms, err := s.roomsRepo.ListByHotelID(ctx, hotel.ID)
 	if err != nil {
 		return hotels.Hotel{}, []rooms.Room{}, err
 	}
@@ -32,5 +32,8 @@ func (s *CatalogService) FindById(ctx context.Context, id string) (hotels.Hotel,
 }
 
 func (s *CatalogService) Search(ctx context.Context, f hotels.SearchFilters) (hotels.SearchResultWithPagination, error) {
+	if err := f.Validate(); err != nil {
+		return hotels.SearchResultWithPagination{}, err
+	}
 	return s.hotelsRepo.Search(ctx, f)
 }

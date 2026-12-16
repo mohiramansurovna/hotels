@@ -29,8 +29,8 @@ func PresentHotel(h hotels.Hotel, r []rooms.Room) HotelResponse {
 		Description:  h.Description,
 		Amenities:    h.Amenities,
 		Photos:       h.Photos,
-		CheckInTime:  ToHttpFromDomain(h.CheckInTime),
-		CheckOutTime: ToHttpFromDomain(h.CheckOutTime),
+		CheckInTime:  HourMinutePresenter(h.CheckInTime),
+		CheckOutTime: HourMinutePresenter(h.CheckOutTime),
 		Rooms:        r,
 	}
 }

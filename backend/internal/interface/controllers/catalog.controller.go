@@ -1,12 +1,12 @@
 package controllers
 
 import (
+	"errors"
 	"net/http"
-	"strconv"
-	"time"
 
 	"github.com/mohiramansurovna/hotels/backend/internal/application/catalog"
 	"github.com/mohiramansurovna/hotels/backend/internal/core/hotels"
+	"github.com/mohiramansurovna/hotels/backend/internal/interface/dtos"
 	"github.com/mohiramansurovna/hotels/backend/internal/interface/httputils"
 	"github.com/mohiramansurovna/hotels/backend/internal/interface/presenters"
 )
@@ -37,53 +37,23 @@ func (c *CatalogController) findById(w http.ResponseWriter, r *http.Request) {
 }
 
 func (c *CatalogController) search(w http.ResponseWriter, r *http.Request) {
-	q := r.URL.Query()
-
-	var checkIn, checkOut *time.Time
-	if value := q.Get("check_in"); value != "" {
-		parsed, err := time.Parse("2006-01-02", value)
-		if err != nil {
-			httputils.WriteJson(w, http.StatusBadRequest, map[string]string{"error": "invalid check_in"})
-			return
-		}
-		checkIn = &parsed
-	}
-
-	if value := q.Get("check_out"); value != "" {
-		parsed, err := time.Parse("2006-01-02", value)
-		if err != nil {
-			httputils.WriteJson(w, http.StatusBadRequest, map[string]string{"error": "invalid check_out"})
-			return
-		}
-		checkOut = &parsed
-	}
-
-	if (checkIn == nil) != (checkOut == nil) {
-		httputils.WriteJson(w, http.StatusBadRequest, map[string]string{"error": "check_in and check_out must be provided together"})
+	query, err := dtos.SearchHotelsQueryFromValues(r.URL.Query())
+	if err != nil {
+		httputils.WriteValidationError(w, err)
 		return
 	}
-
-	adults, _ := strconv.Atoi(q.Get("adults"))
-	children, _ := strconv.Atoi(q.Get("children"))
-	page, _ := strconv.Atoi(q.Get("page"))
-	limit, _ := strconv.Atoi(q.Get("limit"))
-	maxPrice, _ := strconv.ParseInt(q.Get("max_price"), 10, 64)
-
-	filters := hotels.SearchFilters{
-		City:             q.Get("city"),
-		CheckInTime:      checkIn,
-		CheckOutTime:     checkOut,
-		CapacityAdults:   adults,
-		CapacityChildren: children,
-		MaxPricePerNight: maxPrice,
-		HotelAmenities:   q["hotel_amenities"],
-		RoomAmenities:    q["room_amenities"],
-		Page:             page,
-		Limit:            limit,
+	filters, err := query.ToFilters()
+	if err != nil {
+		httputils.WriteValidationError(w, err)
+		return
 	}
 
 	result, err := c.catalogService.Search(r.Context(), filters)
 	if err != nil {
+		if errors.Is(err, hotels.ErrInvalidSearchFilters) {
+			httputils.WriteValidationError(w, err)
+			return
+		}
 		httputils.WriteJson(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
 		return
 	}
