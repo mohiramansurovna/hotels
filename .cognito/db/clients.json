@@ -1,0 +1,21 @@
+{
+  "Clients": {
+    "7voh312xssxo0toleu6i8vkmq": {
+      "ClientId": "7voh312xssxo0toleu6i8vkmq",
+      "ClientName": "hotels-frontend",
+      "CreationDate": "2026-12-16T13:55:17.626Z",
+      "ExplicitAuthFlows": [
+        "ALLOW_USER_PASSWORD_AUTH",
+        "ALLOW_REFRESH_TOKEN_AUTH"
+      ],
+      "LastModifiedDate": "2026-12-16T13:55:17.626Z",
+      "PreventUserExistenceErrors": "ENABLED",
+      "TokenValidityUnits": {
+        "AccessToken": "hours",
+        "IdToken": "minutes",
+        "RefreshToken": "days"
+      },
+      "UserPoolId": "local_7j4AZuxc"
+    }
+  }
+}

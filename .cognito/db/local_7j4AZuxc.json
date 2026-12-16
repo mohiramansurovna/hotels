@@ -1,0 +1,281 @@
+{
+  "Users": {
+    "617d92fe-b5e2-46b5-88d4-2157dec8f6ed": {
+      "Attributes": [
+        {
+          "Name": "sub",
+          "Value": "617d92fe-b5e2-46b5-88d4-2157dec8f6ed"
+        },
+        {
+          "Name": "email",
+          "Value": "miramira@mail.com"
+        }
+      ],
+      "Enabled": true,
+      "Password": "7FK58u_KBRwVsh@",
+      "RefreshTokens": [
+        "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJjb2duaXRvOnVzZXJuYW1lIjoiNjE3ZDkyZmUtYjVlMi00NmI1LTg4ZDQtMjE1N2RlYzhmNmVkIiwiZW1haWwiOiJtaXJhbWlyYUBtYWlsLmNvbSIsImlhdCI6MTc5NzQyOTc2MCwianRpIjoiOTc0MjViZTQtMmJkNS00MjlkLTg1MWEtMmExYTlmNGYzMGI2IiwiZXhwIjoxNzk4MDM0NTYwLCJpc3MiOiJodHRwOi8vMC4wLjAuMDo5MjI5L2xvY2FsXzdqNEFadXhjIn0.VKXrHlPhrGmQ_hn--qycI0G6xxJqSQWx4XWtktHtmfz7lCwImkP0Dv0yYcUSToHOz0zICFuOhzhTY1Bo0Y6SM6BP4pbrZQGWkJeyzSOuAbIJ3D0x9I6TfkZRsqhmuvxYanMmOlnkUEMMd2ZYawiNvU0n3ObNsbduoZyeFnYZMeIXxNym2TwIl1BaDvVUkColGuAL71nJghPiZbgGH9__fTN3Yj8Ni0NwNRBzf0qtOwhpWaZeZQc65QMxNjIWknP8SOqTX9DHXtwHV0hsuTVSZUJeatgN8oGJggpmsVSKZlg_v2ASM_8MtDfZ4Oqdtqwdev9eq9GHUN486rxjhbudoA",
+        "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJjb2duaXRvOnVzZXJuYW1lIjoiNjE3ZDkyZmUtYjVlMi00NmI1LTg4ZDQtMjE1N2RlYzhmNmVkIiwiZW1haWwiOiJtaXJhbWlyYUBtYWlsLmNvbSIsImlhdCI6MTc5NzQyOTc2MiwianRpIjoiOGVjNWE2ZDctMDMxYi00OTVjLTk5ZWEtYzdhMjU4NjVkZjQ3IiwiZXhwIjoxNzk4MDM0NTYyLCJpc3MiOiJodHRwOi8vMC4wLjAuMDo5MjI5L2xvY2FsXzdqNEFadXhjIn0.PpjhGqoxfNUhdAJwwT-77AY3KWzZeDMWmXPhsaRmdTV_tkSKyG1nGVb98fLdZo0WRh4xny03BtzaMKe66z0kCgRxLAP4qYrcHCPXqzauqjccYmyYd3WHKNm9UPEXS47cAzYA2dDrnNW0eg_LNBafpNYe5ZnIuuZ6wJHrDcaKoFWOy0S33R7E78V_DOxMv1PeHB2mj99C5Ljhu98mIKP-u9yPBG-MqlRI5YSD69WAJKuR3kRzXynFZbQ4Z-IP6MtAmMTHziZ6ddlNIGHpXOXP30n6JUPA-6seOlO6l9fifYmR8QV4JDVegx4cq3NgJiTaI91bu5uxl3nH8PrEaX5CJQ",
+        "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJjb2duaXRvOnVzZXJuYW1lIjoiNjE3ZDkyZmUtYjVlMi00NmI1LTg4ZDQtMjE1N2RlYzhmNmVkIiwiZW1haWwiOiJtaXJhbWlyYUBtYWlsLmNvbSIsImlhdCI6MTc5NzQyOTc2NSwianRpIjoiNzk2NjRkNmItYjZhZS00NGI3LTlkZmItY2Q5YWRmZTNkOTQ1IiwiZXhwIjoxNzk4MDM0NTY1LCJpc3MiOiJodHRwOi8vMC4wLjAuMDo5MjI5L2xvY2FsXzdqNEFadXhjIn0.Hde-gBy67uqfamkVyHxrS8ypb0_TtbaxE4yFDTGvC7_GzM7e2RgcGMR7DAkns0Lu239QrUg1i9Jy3AHlKLppMIORC6mogGlDmkS65KgIsQrF7YvxZi30DFgoMkGY0MRdMshM8l4PWVl-Qv4iqBlL2GMDSomzuuq66AWA6xU5qgWSHZiCawiZVIrLuCyMVw6mzJsncLdw7QkMdWz0HhQf262kLyZOkBnVRVhhe-DfHLT_D8eslz0U-Aj1BfYLhRHaLzRwPiwS20uilRvJiXhdCStuADfiHFxEg9OtGE079EYvEt_rcXzuzm7zRY_tgvvUC2SVO3A3GrQCjTbMfi0S7w",
+        "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJjb2duaXRvOnVzZXJuYW1lIjoiNjE3ZDkyZmUtYjVlMi00NmI1LTg4ZDQtMjE1N2RlYzhmNmVkIiwiZW1haWwiOiJtaXJhbWlyYUBtYWlsLmNvbSIsImlhdCI6MTc5NzQyOTc3MiwianRpIjoiYWZiNjQyZGItNDhjZS00MmNjLTg3MDItNTZhNWE0OTc3YTg4IiwiZXhwIjoxNzk4MDM0NTcyLCJpc3MiOiJodHRwOi8vMC4wLjAuMDo5MjI5L2xvY2FsXzdqNEFadXhjIn0.IcjogRYjEhr_LanBuMJwwWW15WforguGwylfnkAadAPTOef6m2G3hFJRzr376O0z4_upJd1GutrLvztnzRLbXdRPbw2fH1q5PG32JG24cDQJezPH9XbY2kDbBOsEglppl_WjgACF9zsuKnEB49E2vXtz91ju8wy8PV4VaXmjheqTgrBaPeLO-sQoYHofhyNbSNCK5ptQQqqgzNg8iLTjp7edh4vq8R1SYzYrarSNcMJ6nXhZBxYYPj55VfjQo3Uu5f4ABHZoTBEA_zxU8QgL_QU-jAhwBQX9-c3rICkSYPnqx-cqGQpxYsvF3ptKFqhe3D7kgiw-C-uSc0IyBYurng",
+        "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJjb2duaXRvOnVzZXJuYW1lIjoiNjE3ZDkyZmUtYjVlMi00NmI1LTg4ZDQtMjE1N2RlYzhmNmVkIiwiZW1haWwiOiJtaXJhbWlyYUBtYWlsLmNvbSIsImlhdCI6MTc5NzQyOTc4NiwianRpIjoiOWM3MDQxYzYtOWM2Yi00ZjU4LWJiNTUtZjk5ZGM2OTgzMDFiIiwiZXhwIjoxNzk4MDM0NTg2LCJpc3MiOiJodHRwOi8vMC4wLjAuMDo5MjI5L2xvY2FsXzdqNEFadXhjIn0.FmS1h68OjxIsL1MhcrdiWEA3b3xWE8dcK3G5-F6dSxnwMK-cw0odrFAlQO_V7j4-fRWqQuZbcsPFh4TFZSQnM_Tqu-zNtcRa0KuRJKziEUkVSQ33IURTSWsUNu4GF91pjl4e22Yruv7L0gbVJlbqBJg8gnmYFdLo3Uj2Dlzd9rG--j8Woqh1fRNXeMCsmYaNBkIRRXWaGqTH9IsJd4sCXFDrPl37lB6EYOGMdUZxXcZbJxK8cZhvupJeBqFTkDNAO2vXbLrQU3kNL1RtlLB0TpCtMc3P3psyHKlLzbBxLyZKDhOcSXgXAG7YmsaWvyhxfOowd5pJlIXOhBCy9oMNMQ",
+        "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJjb2duaXRvOnVzZXJuYW1lIjoiNjE3ZDkyZmUtYjVlMi00NmI1LTg4ZDQtMjE1N2RlYzhmNmVkIiwiZW1haWwiOiJtaXJhbWlyYUBtYWlsLmNvbSIsImlhdCI6MTc5NzQzMDExNiwianRpIjoiYjJhYmY0NGEtOGQ5My00NDU1LTlkZDEtZTY5YTYyM2Q5ZThlIiwiZXhwIjoxNzk4MDM0OTE2LCJpc3MiOiJodHRwOi8vMC4wLjAuMDo5MjI5L2xvY2FsXzdqNEFadXhjIn0.Ye9jf-kOvLu88p2odP3FnQukY16iAX8aVa6Y-dH7GefO1mIDgJeQzTtEho0nryb3nVa65K7XHFRETSW5a5sDsiwb9BaBMLgkVK80LXAJi9c3jGeu5uNZt8T-z5M10YD3MjrB-AFJbN6eYl8m9PX0iHbtPcwQU04NA5nX0JCCRUVgdQig2HsVNL6kRNBTq_lGGW-d8TpBY8sYhpM9f6llYg6n9iMlMk32KSgRDbpcwL3ZkPD6SbBAe27IRUQzaer3MPqTvHE8IW9ji7wO_b0cD9H7ewWl0iVPU_R9to9arMrLRzoFLMkexBypnxRjF8PAZ5OWpmwpyjN2qWdXS0k3tA",
+        "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJjb2duaXRvOnVzZXJuYW1lIjoiNjE3ZDkyZmUtYjVlMi00NmI1LTg4ZDQtMjE1N2RlYzhmNmVkIiwiZW1haWwiOiJtaXJhbWlyYUBtYWlsLmNvbSIsImlhdCI6MTc5NzQzMDIxMiwianRpIjoiMmRlMjMwMDktYTZiNi00Yzg3LWEzZjItNmFkY2Y3ZGMxYTRiIiwiZXhwIjoxNzk4MDM1MDEyLCJpc3MiOiJodHRwOi8vMC4wLjAuMDo5MjI5L2xvY2FsXzdqNEFadXhjIn0.M6QNg70mqHOVj-8u5a8-ij7PnUVcehLsxGqT-9SoKLvwb6jdvIehbgt3SsoZ0L3wDpL-WceAR6cnP3PDgUC_JzZ6BV5kdRMxJ9Pkj9K9_ywpksScDomWIaKkIG4iYMnP5eDATLFVr-7CtTm13o6OKBcbCfzdJnyCQNVBjzwsmtfiLYQFi9t27hgsqqQKTUAnR0ui3E62THhcB6Gpwqm-UT2_SUiEIQcfNQmU__mJwmngEAQjAmKeSP1gscwN_ZuL3-zYjgtiQoIrVNVuYf8BjzMwGP78m7bwq_f7y3mfhJQPMUTUa7vS51cUIqTXTR_HEFr50w_35pmMesz-D2tD1w",
+        "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJjb2duaXRvOnVzZXJuYW1lIjoiNjE3ZDkyZmUtYjVlMi00NmI1LTg4ZDQtMjE1N2RlYzhmNmVkIiwiZW1haWwiOiJtaXJhbWlyYUBtYWlsLmNvbSIsImlhdCI6MTc5NzQzMDI0NywianRpIjoiODY1NzlhYTctODkwMy00ZWNjLWJhMmQtZDU1YjJmODk4NmM3IiwiZXhwIjoxNzk4MDM1MDQ3LCJpc3MiOiJodHRwOi8vMC4wLjAuMDo5MjI5L2xvY2FsXzdqNEFadXhjIn0.rmUJL5nZNgyvQs7pjNOe9-DhSWiPNA5hgwYwe0t7ki_wOycOR4U4hCzRgf60cgO3i-pMaz9btV-2TPLkALJP_YI67KtKvPjxbfpzUOq5HRmXLjEm-tvnUzpxPXDcygD0J0jQKgjl1fjCvxBvNij5Z8jT8ODQnrFb51mAf5x17CbG8ZDHlfbwO6EM20lolvsp6SMYQKzXmDcogKhxJUv_hYm5Lg8KcxCqw8xIM-9BcfcmVVvNwZV2la2UYw-xK8Dv7CWgQ6pvCh6HP0n9ZFmv-7N0CPGMEfFZSq6Egqvpa5XGLTHq-jqdJ1Y48OnlYX3-s-p__7T_N_FvHW-QoSH1HA"
+      ],
+      "UserCreateDate": "2026-12-16T14:02:19.533Z",
+      "UserLastModifiedDate": "2026-12-16T14:02:38.936Z",
+      "Username": "617d92fe-b5e2-46b5-88d4-2157dec8f6ed",
+      "UserStatus": "CONFIRMED"
+    }
+  },
+  "Options": {
+    "Policies": {
+      "PasswordPolicy": {
+        "MinimumLength": 8,
+        "RequireUppercase": true,
+        "RequireLowercase": true,
+        "RequireNumbers": true,
+        "RequireSymbols": true,
+        "TemporaryPasswordValidityDays": 7
+      }
+    },
+    "LambdaConfig": {},
+    "SchemaAttributes": [
+      {
+        "Name": "sub",
+        "AttributeDataType": "String",
+        "DeveloperOnlyAttribute": false,
+        "Mutable": false,
+        "Required": true,
+        "StringAttributeConstraints": {
+          "MinLength": "1",
+          "MaxLength": "2048"
+        }
+      },
+      {
+        "Name": "name",
+        "AttributeDataType": "String",
+        "DeveloperOnlyAttribute": false,
+        "Mutable": true,
+        "Required": false,
+        "StringAttributeConstraints": {
+          "MinLength": "0",
+          "MaxLength": "2048"
+        }
+      },
+      {
+        "Name": "given_name",
+        "AttributeDataType": "String",
+        "DeveloperOnlyAttribute": false,
+        "Mutable": true,
+        "Required": false,
+        "StringAttributeConstraints": {
+          "MinLength": "0",
+          "MaxLength": "2048"
+        }
+      },
+      {
+        "Name": "family_name",
+        "AttributeDataType": "String",
+        "DeveloperOnlyAttribute": false,
+        "Mutable": true,
+        "Required": false,
+        "StringAttributeConstraints": {
+          "MinLength": "0",
+          "MaxLength": "2048"
+        }
+      },
+      {
+        "Name": "middle_name",
+        "AttributeDataType": "String",
+        "DeveloperOnlyAttribute": false,
+        "Mutable": true,
+        "Required": false,
+        "StringAttributeConstraints": {
+          "MinLength": "0",
+          "MaxLength": "2048"
+        }
+      },
+      {
+        "Name": "nickname",
+        "AttributeDataType": "String",
+        "DeveloperOnlyAttribute": false,
+        "Mutable": true,
+        "Required": false,
+        "StringAttributeConstraints": {
+          "MinLength": "0",
+          "MaxLength": "2048"
+        }
+      },
+      {
+        "Name": "preferred_username",
+        "AttributeDataType": "String",
+        "DeveloperOnlyAttribute": false,
+        "Mutable": true,
+        "Required": false,
+        "StringAttributeConstraints": {
+          "MinLength": "0",
+          "MaxLength": "2048"
+        }
+      },
+      {
+        "Name": "profile",
+        "AttributeDataType": "String",
+        "DeveloperOnlyAttribute": false,
+        "Mutable": true,
+        "Required": false,
+        "StringAttributeConstraints": {
+          "MinLength": "0",
+          "MaxLength": "2048"
+        }
+      },
+      {
+        "Name": "picture",
+        "AttributeDataType": "String",
+        "DeveloperOnlyAttribute": false,
+        "Mutable": true,
+        "Required": false,
+        "StringAttributeConstraints": {
+          "MinLength": "0",
+          "MaxLength": "2048"
+        }
+      },
+      {
+        "Name": "website",
+        "AttributeDataType": "String",
+        "DeveloperOnlyAttribute": false,
+        "Mutable": true,
+        "Required": false,
+        "StringAttributeConstraints": {
+          "MinLength": "0",
+          "MaxLength": "2048"
+        }
+      },
+      {
+        "Name": "email",
+        "AttributeDataType": "String",
+        "DeveloperOnlyAttribute": false,
+        "Mutable": true,
+        "Required": false,
+        "StringAttributeConstraints": {
+          "MinLength": "0",
+          "MaxLength": "2048"
+        }
+      },
+      {
+        "Name": "email_verified",
+        "AttributeDataType": "Boolean",
+        "DeveloperOnlyAttribute": false,
+        "Mutable": true,
+        "Required": false
+      },
+      {
+        "Name": "gender",
+        "AttributeDataType": "String",
+        "DeveloperOnlyAttribute": false,
+        "Mutable": true,
+        "Required": false,
+        "StringAttributeConstraints": {
+          "MinLength": "0",
+          "MaxLength": "2048"
+        }
+      },
+      {
+        "Name": "birthdate",
+        "AttributeDataType": "String",
+        "DeveloperOnlyAttribute": false,
+        "Mutable": true,
+        "Required": false,
+        "StringAttributeConstraints": {
+          "MinLength": "10",
+          "MaxLength": "10"
+        }
+      },
+      {
+        "Name": "zoneinfo",
+        "AttributeDataType": "String",
+        "DeveloperOnlyAttribute": false,
+        "Mutable": true,
+        "Required": false,
+        "StringAttributeConstraints": {
+          "MinLength": "0",
+          "MaxLength": "2048"
+        }
+      },
+      {
+        "Name": "locale",
+        "AttributeDataType": "String",
+        "DeveloperOnlyAttribute": false,
+        "Mutable": true,
+        "Required": false,
+        "StringAttributeConstraints": {
+          "MinLength": "0",
+          "MaxLength": "2048"
+        }
+      },
+      {
+        "Name": "phone_number",
+        "AttributeDataType": "String",
+        "DeveloperOnlyAttribute": false,
+        "Mutable": true,
+        "Required": false,
+        "StringAttributeConstraints": {
+          "MinLength": "0",
+          "MaxLength": "2048"
+        }
+      },
+      {
+        "Name": "phone_number_verified",
+        "AttributeDataType": "Boolean",
+        "DeveloperOnlyAttribute": false,
+        "Mutable": true,
+        "Required": false
+      },
+      {
+        "Name": "address",
+        "AttributeDataType": "String",
+        "DeveloperOnlyAttribute": false,
+        "Mutable": true,
+        "Required": false,
+        "StringAttributeConstraints": {
+          "MinLength": "0",
+          "MaxLength": "2048"
+        }
+      },
+      {
+        "Name": "updated_at",
+        "AttributeDataType": "Number",
+        "DeveloperOnlyAttribute": false,
+        "Mutable": true,
+        "Required": false,
+        "NumberAttributeConstraints": {
+          "MinValue": "0"
+        }
+      }
+    ],
+    "VerificationMessageTemplate": {
+      "DefaultEmailOption": "CONFIRM_WITH_CODE"
+    },
+    "MfaConfiguration": "OFF",
+    "EstimatedNumberOfUsers": 0,
+    "EmailConfiguration": {
+      "EmailSendingAccount": "COGNITO_DEFAULT"
+    },
+    "AdminCreateUserConfig": {
+      "AllowAdminCreateUserOnly": false,
+      "UnusedAccountValidityDays": 7
+    },
+    "UsernameAttributes": [
+      "email"
+    ],
+    "Arn": "arn:aws:cognito-idp:local:local:userpool/local_7j4AZuxc",
+    "AutoVerifiedAttributes": [
+      "email"
+    ],
+    "CreationDate": "2026-12-16T13:55:10.295Z",
+    "Id": "local_7j4AZuxc",
+    "LastModifiedDate": "2026-12-16T13:55:10.295Z",
+    "Name": "hotels-local"
+  }
+}

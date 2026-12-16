@@ -10,9 +10,12 @@ import (
 	"github.com/joho/godotenv"
 	"github.com/mohiramansurovna/hotels/backend/internal/application/booking"
 	"github.com/mohiramansurovna/hotels/backend/internal/application/catalog"
+	"github.com/mohiramansurovna/hotels/backend/internal/application/identity"
+	"github.com/mohiramansurovna/hotels/backend/internal/infrastructure/cognito"
 	"github.com/mohiramansurovna/hotels/backend/internal/infrastructure/db"
 	"github.com/mohiramansurovna/hotels/backend/internal/infrastructure/repositories"
 	"github.com/mohiramansurovna/hotels/backend/internal/interface/controllers"
+	"github.com/mohiramansurovna/hotels/backend/internal/interface/middleware"
 )
 
 func main() {
@@ -40,6 +43,21 @@ func main() {
 	catalogService := catalog.NewCatalogService(hotelsRepo, roomsRepo)
 	catalogController := controllers.NewCatalogController(catalogService)
 
+	//IDENTITY
+	provider, err := cognito.NewIdentityProvider(ctx, cognito.Config{
+		Endpoint: os.Getenv("COGNITO_ENDPOINT"),
+		Issuer:   os.Getenv("COGNITO_ISSUER"),
+		JWKSURL:  os.Getenv("COGNITO_JWKS_URL"),
+		ClientID: os.Getenv("COGNITO_CLIENT_ID"),
+	})
+	if err != nil {
+		log.Fatal(err)
+	}
+	usersRepo := repositories.NewUsersRepository(pool)
+
+	identityService := identity.NewService(provider, usersRepo)
+	identityController := controllers.NewIdentityController(identityService, middleware.Auth(provider))
+
 	//BOOKING
 	bookingsRepo := repositories.NewBookingsRepository(pool)
 	createBookTxRunner := db.NewTxRunner(pool)
@@ -50,7 +68,7 @@ func main() {
 
 	srv := &http.Server{
 		Addr:              ":" + os.Getenv("APP_PORT"),
-		Handler:           newRouter(healthController, catalogController, bookingsController),
+		Handler:           newRouter(healthController, catalogController, bookingsController, identityController),
 		ReadHeaderTimeout: time.Second * 5,
 	}
 
@@ -69,10 +87,11 @@ func loadEnv() {
 	}
 }
 
-func newRouter(hc *controllers.HealthController, cc *controllers.CatalogController, bc *controllers.BookingsController) *http.ServeMux {
+func newRouter(hc *controllers.HealthController, cc *controllers.CatalogController, bc *controllers.BookingsController, ic *controllers.IdentityController) *http.ServeMux {
 	mux := http.NewServeMux()
 	cc.Routes(mux)
 	hc.Routes(mux)
 	bc.Routes(mux)
+	ic.Routes(mux)
 	return mux
 }
