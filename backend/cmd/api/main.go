@@ -45,7 +45,8 @@ func main() {
 	createBookTxRunner := db.NewTxRunner(pool)
 
 	createBookingUseCase := booking.NewCreateBookingUseCase(roomsRepo, bookingsRepo, createBookTxRunner)
-	bookingsController := controllers.NewBookingsController(createBookingUseCase)
+	bookingService := booking.NewBookingService(bookingsRepo)
+	bookingsController := controllers.NewBookingsController(createBookingUseCase, bookingService)
 
 	srv := &http.Server{
 		Addr:              ":" + os.Getenv("APP_PORT"),

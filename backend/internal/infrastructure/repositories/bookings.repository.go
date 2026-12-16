@@ -2,12 +2,14 @@ package repositories
 
 import (
 	"context"
-	"log"
+	"errors"
 
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgtype"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/mohiramansurovna/hotels/backend/internal/core/bookings"
 	"github.com/mohiramansurovna/hotels/backend/internal/infrastructure/db"
+	"github.com/mohiramansurovna/hotels/backend/internal/infrastructure/mappers"
 )
 
 type BookingsRepository struct {
@@ -21,7 +23,6 @@ func NewBookingsRepository(pool *pgxpool.Pool) *BookingsRepository {
 }
 
 func (r *BookingsRepository) Create(ctx context.Context, b bookings.Booking) (bookings.Booking, error) {
-	log.Print(b)
 	q := `
 		INSERT INTO bookings (status, total_price, expires_at, created_at, updated_at)
 		VALUES ($1, $2, $3, $4, $5)
@@ -40,7 +41,6 @@ func (r *BookingsRepository) Create(ctx context.Context, b bookings.Booking) (bo
 }
 
 func (r *BookingsRepository) CreateItem(ctx context.Context, i bookings.BookingItem) (bookings.BookingItem, error) {
-	log.Print(i)
 	q := `
 		INSERT INTO booking_items
 			(booking_id, room_id, quantity, adults, children, price_per_night, total_price, check_in, check_out)
@@ -61,7 +61,117 @@ func (r *BookingsRepository) CreateItem(ctx context.Context, i bookings.BookingI
 	return i, nil
 }
 
-// func (r *BookingsRepository) FindByID(ctx context.Context, ID string) (bookings.Booking, error) {}
+func (r *BookingsRepository) FindByID(ctx context.Context, ID string) (bookings.Booking, error) {
+	var row bookingRow
+	err := db.Conn(ctx, r.pool).QueryRow(ctx, `
+		SELECT id, status, total_price, expires_at, created_at, updated_at
+		FROM bookings
+		WHERE id = $1
+	`, ID).Scan(
+		&row.ID,
+		&row.Status,
+		&row.TotalPrice,
+		&row.ExpiresAt,
+		&row.CreatedAt,
+		&row.UpdatedAt,
+	)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return bookings.Booking{}, bookings.ErrNotFound
+	}
+	if err != nil {
+		return bookings.Booking{}, err
+	}
+
+	return toBookingDomain(row), nil
+}
+
+func (r *BookingsRepository) FindItemsByBookingID(ctx context.Context, bookingID string) ([]bookings.BookingItem, error) {
+	rows, err := db.Conn(ctx, r.pool).Query(ctx, `
+		SELECT id, room_id, quantity, adults, children, price_per_night, total_price, check_in, check_out
+		FROM booking_items
+		WHERE booking_id = $1
+		ORDER BY id
+	`, bookingID)
+	if err != nil {
+		return nil, err
+	}
+
+	itemRows, err := pgx.CollectRows(rows, pgx.RowToStructByName[bookingItemRow])
+	if err != nil {
+		return nil, err
+	}
+
+	items := make([]bookings.BookingItem, 0, len(itemRows))
+	for _, itemRow := range itemRows {
+		item, err := toBookingItemDomain(itemRow, bookingID)
+		if err != nil {
+			return nil, err
+		}
+		items = append(items, item)
+	}
+
+	return items, nil
+}
+
+type bookingRow struct {
+	ID         pgtype.UUID        `db:"id"`
+	Status     string             `db:"status"`
+	TotalPrice int64              `db:"total_price"`
+	ExpiresAt  pgtype.Timestamptz `db:"expires_at"`
+	CreatedAt  pgtype.Timestamptz `db:"created_at"`
+	UpdatedAt  pgtype.Timestamptz `db:"updated_at"`
+}
+
+func toBookingDomain(r bookingRow) bookings.Booking {
+	booking := bookings.Booking{
+		ID:         r.ID.String(),
+		Status:     bookings.Status(r.Status),
+		TotalPrice: r.TotalPrice,
+		CreatedAt:  r.CreatedAt.Time,
+		UpdatedAt:  r.UpdatedAt.Time,
+	}
+	if r.ExpiresAt.Valid {
+		booking.ExpiresAt = r.ExpiresAt.Time
+	}
+	return booking
+}
+
+type bookingItemRow struct {
+	ID             pgtype.UUID `db:"id"`
+	RoomID         pgtype.UUID `db:"room_id"`
+	Quantity       int         `db:"quantity"`
+	Adults         int16       `db:"adults"`
+	Children       int16       `db:"children"`
+	PricePerNight  int64       `db:"price_per_night"`
+	ItemTotalPrice int64       `db:"total_price"`
+	CheckIn        pgtype.Date `db:"check_in"`
+	CheckOut       pgtype.Date `db:"check_out"`
+}
+
+func toBookingItemDomain(r bookingItemRow, bookingID string) (bookings.BookingItem, error) {
+	checkIn, err := mappers.DateToDomainFromRow(r.CheckIn)
+	if err != nil {
+		return bookings.BookingItem{}, err
+	}
+	checkOut, err := mappers.DateToDomainFromRow(r.CheckOut)
+	if err != nil {
+		return bookings.BookingItem{}, err
+	}
+
+	return bookings.BookingItem{
+		ID:            r.ID.String(),
+		BookingID:     bookingID,
+		RoomID:        r.RoomID.String(),
+		Quantity:      r.Quantity,
+		Adults:        r.Adults,
+		Children:      r.Children,
+		PricePerNight: r.PricePerNight,
+		TotalPrice:    r.ItemTotalPrice,
+		CheckIn:       checkIn,
+		CheckOut:      checkOut,
+	}, nil
+}
+
 // func (r *BookingsRepository) ListByUserID(ctx context.Context, userID string) ([]bookings.Booking, error) {
 // }
 // func (r *BookingsRepository) Update(ctx context.Context /*update args not whole booking entity*/) (bookings.Booking, error) {

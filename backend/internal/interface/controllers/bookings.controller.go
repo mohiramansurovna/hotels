@@ -3,6 +3,7 @@ package controllers
 import (
 	"encoding/json"
 	"errors"
+	"log/slog"
 	"net/http"
 
 	"github.com/mohiramansurovna/hotels/backend/internal/application/booking"
@@ -11,20 +12,33 @@ import (
 	"github.com/mohiramansurovna/hotels/backend/internal/interface/dtos"
 	"github.com/mohiramansurovna/hotels/backend/internal/interface/httputils"
 	"github.com/mohiramansurovna/hotels/backend/internal/interface/presenters"
-	"log/slog"
 )
 
 type BookingsController struct {
 	createBookingUseCase *booking.CreateBookingUseCase
+	bookingService       *booking.BookingService
 }
 
-func NewBookingsController(createBookingUseCase *booking.CreateBookingUseCase) *BookingsController {
-	return &BookingsController{createBookingUseCase: createBookingUseCase}
+func NewBookingsController(createBookingUseCase *booking.CreateBookingUseCase, bookingService *booking.BookingService) *BookingsController {
+	return &BookingsController{
+		createBookingUseCase: createBookingUseCase,
+		bookingService:       bookingService,
+	}
 }
 
 func (c *BookingsController) Routes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /bookings/", c.createBooking)
+	mux.HandleFunc("GET /bookings/{id}", c.findByID)
+}
 
+func (c *BookingsController) findByID(w http.ResponseWriter, r *http.Request) {
+	result, err := c.bookingService.FindByID(r.Context(), r.PathValue("id"))
+	if err != nil {
+		writeDomainError(w, err)
+		return
+	}
+
+	httputils.WriteJson(w, http.StatusOK, presenters.BookingsWithItemsPresenter(result))
 }
 
 func (c *BookingsController) createBooking(w http.ResponseWriter, r *http.Request) {
@@ -60,10 +74,12 @@ func writeDomainError(w http.ResponseWriter, err error) {
 		httputils.WriteError(w, http.StatusBadRequest, err.Error())
 	case errors.Is(err, rooms.ErrNotFound):
 		httputils.WriteError(w, http.StatusNotFound, err.Error())
+	case errors.Is(err, bookings.ErrNotFound):
+		httputils.WriteError(w, http.StatusNotFound, err.Error())
 	case errors.Is(err, rooms.ErrNotAvailable):
 		httputils.WriteError(w, http.StatusConflict, err.Error())
 	default:
-		slog.Error("create booking failed", "err", err)
+		slog.Error("booking request failed", "err", err)
 		httputils.WriteError(w, http.StatusInternalServerError, "internal error")
 	}
 }
