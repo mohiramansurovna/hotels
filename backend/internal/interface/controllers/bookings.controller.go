@@ -9,25 +9,29 @@ import (
 	"github.com/mohiramansurovna/hotels/backend/internal/application/booking"
 	"github.com/mohiramansurovna/hotels/backend/internal/core/bookings"
 	"github.com/mohiramansurovna/hotels/backend/internal/core/rooms"
+	"github.com/mohiramansurovna/hotels/backend/internal/core/users"
 	"github.com/mohiramansurovna/hotels/backend/internal/interface/dtos"
 	"github.com/mohiramansurovna/hotels/backend/internal/interface/httputils"
+	"github.com/mohiramansurovna/hotels/backend/internal/interface/middleware"
 	"github.com/mohiramansurovna/hotels/backend/internal/interface/presenters"
 )
 
 type BookingsController struct {
 	createBookingUseCase *booking.CreateBookingUseCase
 	bookingService       *booking.BookingService
+	auth                 func(http.HandlerFunc) http.HandlerFunc
 }
 
-func NewBookingsController(createBookingUseCase *booking.CreateBookingUseCase, bookingService *booking.BookingService) *BookingsController {
+func NewBookingsController(createBookingUseCase *booking.CreateBookingUseCase, bookingService *booking.BookingService, auth func(http.HandlerFunc) http.HandlerFunc) *BookingsController {
 	return &BookingsController{
 		createBookingUseCase: createBookingUseCase,
 		bookingService:       bookingService,
+		auth:                 auth,
 	}
 }
 
 func (c *BookingsController) Routes(mux *http.ServeMux) {
-	mux.HandleFunc("POST /bookings/", c.createBooking)
+	mux.HandleFunc("POST /bookings/", c.auth(c.createBooking))
 	mux.HandleFunc("GET /bookings/{id}", c.findByID)
 }
 
@@ -55,7 +59,8 @@ func (c *BookingsController) createBooking(w http.ResponseWriter, r *http.Reques
 		return
 	}
 
-	result, err := c.createBookingUseCase.Execute(r.Context(), in)
+	user := users.User{CognitoSub: middleware.Sub(r.Context())}
+	result, err := c.createBookingUseCase.Execute(r.Context(), user, in)
 	if err != nil {
 		writeDomainError(w, err)
 		return
@@ -73,6 +78,8 @@ func writeDomainError(w http.ResponseWriter, err error) {
 		errors.Is(err, bookings.ErrEmptyBooking):
 		httputils.WriteError(w, http.StatusBadRequest, err.Error())
 	case errors.Is(err, rooms.ErrNotFound):
+		httputils.WriteError(w, http.StatusNotFound, err.Error())
+	case errors.Is(err, users.ErrUserNotFound):
 		httputils.WriteError(w, http.StatusNotFound, err.Error())
 	case errors.Is(err, bookings.ErrNotFound):
 		httputils.WriteError(w, http.StatusNotFound, err.Error())

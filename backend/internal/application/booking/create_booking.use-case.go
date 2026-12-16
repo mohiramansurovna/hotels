@@ -11,6 +11,7 @@ import (
 	"github.com/mohiramansurovna/hotels/backend/internal/core/bookings"
 	"github.com/mohiramansurovna/hotels/backend/internal/core/rooms"
 	"github.com/mohiramansurovna/hotels/backend/internal/core/timec"
+	"github.com/mohiramansurovna/hotels/backend/internal/core/users"
 )
 
 type CreateBookingInput struct {
@@ -29,14 +30,20 @@ type CreateBookingItemInput struct {
 type CreateBookingUseCase struct {
 	roomsRepo    rooms.IRepository
 	bookingsRepo bookings.IRepository
+	usersRepo    users.IRepository
 	txRunner     ports.TxRunner
 }
 
-func NewCreateBookingUseCase(roomsRepo rooms.IRepository, bookingsRepo bookings.IRepository, txRunner ports.TxRunner) *CreateBookingUseCase {
-	return &CreateBookingUseCase{roomsRepo: roomsRepo, bookingsRepo: bookingsRepo, txRunner: txRunner}
+func NewCreateBookingUseCase(roomsRepo rooms.IRepository, bookingsRepo bookings.IRepository, usersRepo users.IRepository, txRunner ports.TxRunner) *CreateBookingUseCase {
+	return &CreateBookingUseCase{roomsRepo: roomsRepo, bookingsRepo: bookingsRepo, usersRepo: usersRepo, txRunner: txRunner}
 }
 
-func (uc *CreateBookingUseCase) Execute(ctx context.Context, in CreateBookingInput) (bookings.WithItems, error) {
+func (uc *CreateBookingUseCase) Execute(ctx context.Context, user users.User, in CreateBookingInput) (bookings.WithItems, error) {
+	existingUser, err := uc.usersRepo.FindByCognitoSub(ctx, user.CognitoSub)
+	if err != nil {
+		return bookings.WithItems{}, err
+	}
+
 	roomIDs := make([]string, 0, len(in.Items))
 
 	for _, item := range in.Items {
@@ -85,7 +92,7 @@ func (uc *CreateBookingUseCase) Execute(ctx context.Context, in CreateBookingInp
 	if err != nil {
 		holdFor = 15 * time.Minute
 	}
-	newBooking, err := bookings.NewBooking(bookingItems, time.Now(), holdFor)
+	newBooking, err := bookings.NewBooking(existingUser.ID, bookingItems, time.Now(), holdFor)
 	if err != nil {
 		return bookings.WithItems{}, err
 	}
@@ -111,6 +118,7 @@ func (uc *CreateBookingUseCase) Execute(ctx context.Context, in CreateBookingInp
 		}
 		return bookings.WithItems{
 			ID:         saved.ID,
+			UserID:     saved.UserID,
 			Status:     saved.Status,
 			TotalPrice: saved.TotalPrice,
 			ExpiresAt:  saved.ExpiresAt,

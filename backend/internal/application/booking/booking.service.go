@@ -27,6 +27,7 @@ func (s *BookingService) FindByID(ctx context.Context, id string) (bookings.With
 
 	return bookings.WithItems{
 		ID:         booking.ID,
+		UserID:     booking.UserID,
 		Status:     booking.Status,
 		TotalPrice: booking.TotalPrice,
 		ExpiresAt:  booking.ExpiresAt,

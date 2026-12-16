@@ -24,13 +24,13 @@ func NewBookingsRepository(pool *pgxpool.Pool) *BookingsRepository {
 
 func (r *BookingsRepository) Create(ctx context.Context, b bookings.Booking) (bookings.Booking, error) {
 	q := `
-		INSERT INTO bookings (status, total_price, expires_at, created_at, updated_at)
-		VALUES ($1, $2, $3, $4, $5)
+		INSERT INTO bookings (user_id, status, total_price, expires_at, created_at, updated_at)
+		VALUES ($1, $2, $3, $4, $5, $6)
 		RETURNING id
 	`
 	var id pgtype.UUID
 	err := db.Conn(ctx, r.pool).QueryRow(ctx, q,
-		string(b.Status), b.TotalPrice, b.ExpiresAt, b.CreatedAt, b.UpdatedAt,
+		b.UserID, string(b.Status), b.TotalPrice, b.ExpiresAt, b.CreatedAt, b.UpdatedAt,
 	).Scan(&id)
 	if err != nil {
 		return bookings.Booking{}, err
@@ -64,11 +64,12 @@ func (r *BookingsRepository) CreateItem(ctx context.Context, i bookings.BookingI
 func (r *BookingsRepository) FindByID(ctx context.Context, ID string) (bookings.Booking, error) {
 	var row bookingRow
 	err := db.Conn(ctx, r.pool).QueryRow(ctx, `
-		SELECT id, status, total_price, expires_at, created_at, updated_at
+		SELECT id, user_id, status, total_price, expires_at, created_at, updated_at
 		FROM bookings
 		WHERE id = $1
 	`, ID).Scan(
 		&row.ID,
+		&row.UserID,
 		&row.Status,
 		&row.TotalPrice,
 		&row.ExpiresAt,
@@ -115,6 +116,7 @@ func (r *BookingsRepository) FindItemsByBookingID(ctx context.Context, bookingID
 
 type bookingRow struct {
 	ID         pgtype.UUID        `db:"id"`
+	UserID     pgtype.UUID        `db:"user_id"`
 	Status     string             `db:"status"`
 	TotalPrice int64              `db:"total_price"`
 	ExpiresAt  pgtype.Timestamptz `db:"expires_at"`
@@ -125,6 +127,7 @@ type bookingRow struct {
 func toBookingDomain(r bookingRow) bookings.Booking {
 	booking := bookings.Booking{
 		ID:         r.ID.String(),
+		UserID:     r.UserID.String(),
 		Status:     bookings.Status(r.Status),
 		TotalPrice: r.TotalPrice,
 		CreatedAt:  r.CreatedAt.Time,

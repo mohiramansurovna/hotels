@@ -14,6 +14,7 @@ const (
 type Order struct {
 	ID               string
 	OrderNumber      int64
+	UserID           string
 	BookingID        string
 	GuestFirstName   string
 	GuestLastName    string

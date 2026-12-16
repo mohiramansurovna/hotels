@@ -14,6 +14,7 @@ const (
 
 type Booking struct {
 	ID         string
+	UserID     string
 	Status     Status
 	TotalPrice int64
 	ExpiresAt  time.Time
@@ -23,6 +24,7 @@ type Booking struct {
 
 type WithItems struct {
 	ID         string
+	UserID     string
 	Status     Status
 	TotalPrice int64
 	ExpiresAt  time.Time
@@ -31,7 +33,7 @@ type WithItems struct {
 	Items      []BookingItem
 }
 
-func NewBooking(items []BookingItem, now time.Time, holdFor time.Duration) (Booking, error) {
+func NewBooking(userID string, items []BookingItem, now time.Time, holdFor time.Duration) (Booking, error) {
 	if len(items) == 0 {
 		return Booking{}, ErrEmptyBooking
 	}
@@ -42,6 +44,7 @@ func NewBooking(items []BookingItem, now time.Time, holdFor time.Duration) (Book
 	}
 
 	return Booking{
+		UserID:     userID,
 		Status:     StatusPending,
 		TotalPrice: total,
 		ExpiresAt:  now.Add(holdFor),

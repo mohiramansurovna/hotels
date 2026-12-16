@@ -8,6 +8,7 @@ import (
 
 type BookingResponse struct {
 	ID         string                `json:"id"`
+	UserID     string                `json:"user_id"`
 	Status     string                `json:"status"`
 	TotalPrice int64                 `json:"total_price"`
 	ExpiresAt  time.Time             `json:"expires_at"`
@@ -45,6 +46,7 @@ func BookingsWithItemsPresenter(b bookings.WithItems) BookingResponse {
 
 	return BookingResponse{
 		ID:         b.ID,
+		UserID:     b.UserID,
 		Status:     string(b.Status),
 		TotalPrice: b.TotalPrice,
 		ExpiresAt:  b.ExpiresAt,
