@@ -2,6 +2,8 @@ package main
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"log"
@@ -14,6 +16,7 @@ import (
 )
 
 type HotelSeed struct {
+	ID           string
 	Name         string
 	City         string
 	Address      string
@@ -27,6 +30,7 @@ type HotelSeed struct {
 }
 
 type RoomSeed struct {
+	ID               string
 	Name             string
 	CapacityAdults   int16
 	CapacityChildren int16
@@ -39,71 +43,63 @@ type RoomSeed struct {
 	TotalReserved    int
 }
 
-var hotels = []HotelSeed{
-	{
-		Name:         "Grand Tashkent Hotel",
-		City:         "Tashkent",
-		Address:      "Amir Temur Avenue 15",
-		Stars:        5,
-		Description:  "Luxury hotel in central Tashkent.",
-		Amenities:    []string{"wifi", "pool", "parking", "gym", "restaurant"},
-		Photos:       []string{"https://example.com/grand-tashkent.jpg"},
-		CheckInTime:  "14:00",
-		CheckOutTime: "12:00",
-		Rooms: []RoomSeed{
-			{"Standard Room", 2, 0, 28, "1 double bed", []string{"wifi", "air_conditioning"}, nil, 800000, 10, 2},
-			{"Deluxe Room", 2, 1, 40, "1 king bed", []string{"wifi", "air_conditioning", "minibar", "breakfast"}, nil, 1200000, 5, 1},
-			{"Family Suite", 3, 2, 65, "2 double beds", []string{"wifi", "air_conditioning", "kitchen", "breakfast"}, nil, 1800000, 3, 0},
-		},
-	},
-	{
-		Name:         "City Center Hotel",
-		City:         "Tashkent",
-		Address:      "Shota Rustaveli Street 42",
-		Stars:        4,
-		Description:  "Comfortable hotel near the city center.",
-		Amenities:    []string{"wifi", "parking", "restaurant"},
-		Photos:       []string{"https://example.com/city-center.jpg"},
-		CheckInTime:  "13:00",
-		CheckOutTime: "11:00",
-		Rooms: []RoomSeed{
-			{"Single Room", 1, 0, 20, "1 single bed", []string{"wifi", "air_conditioning"}, nil, 400000, 8, 1},
-			{"Double Room", 2, 0, 30, "1 double bed", []string{"wifi", "air_conditioning", "breakfast"}, nil, 650000, 6, 2},
-			{"Suite", 2, 1, 50, "1 king bed", []string{"wifi", "minibar", "breakfast"}, nil, 950000, 4, 0},
-		},
-	},
-	{
-		Name:         "Samarkand Palace",
-		City:         "Samarkand",
-		Address:      "Registan Street 10",
-		Stars:        5,
-		Description:  "Premium hotel near historical landmarks.",
-		Amenities:    []string{"wifi", "pool", "spa", "parking"},
-		Photos:       []string{"https://example.com/samarkand-palace.jpg"},
-		CheckInTime:  "14:00",
-		CheckOutTime: "12:00",
-		Rooms: []RoomSeed{
-			{"Standard Room", 2, 0, 25, "1 double bed", []string{"wifi", "air_conditioning"}, nil, 700000, 10, 1},
-			{"Premium Room", 2, 1, 38, "1 king bed", []string{"wifi", "breakfast", "minibar"}, nil, 1100000, 5, 1},
-			{"Royal Suite", 3, 2, 70, "2 king beds", []string{"wifi", "breakfast", "kitchen"}, nil, 2000000, 2, 0},
-		},
-	},
-	{
-		Name:         "Bukhara Heritage Hotel",
-		City:         "Bukhara",
-		Address:      "Old City Street 7",
-		Stars:        3,
-		Description:  "Traditional hotel in the old city.",
-		Amenities:    []string{"wifi", "restaurant"},
-		Photos:       []string{"https://example.com/bukhara-heritage.jpg"},
-		CheckInTime:  "15:00",
-		CheckOutTime: "11:00",
-		Rooms: []RoomSeed{
-			{"Economy Room", 1, 0, 18, "1 single bed", []string{"wifi"}, nil, 250000, 8, 1},
-			{"Standard Room", 2, 0, 26, "1 double bed", []string{"wifi", "air_conditioning"}, nil, 400000, 6, 0},
-			{"Family Room", 2, 2, 42, "2 double beds", []string{"wifi", "air_conditioning", "breakfast"}, nil, 650000, 3, 1},
-		},
-	},
+type CitySeed struct {
+	Name        string
+	PriceFactor int
+	Highlight   string
+	Streets     []string
+}
+
+var seedCities = []CitySeed{
+	{"Tashkent", 115, "the lively capital", []string{"Amir Temur Avenue", "Shota Rustaveli Street", "Afrosiyob Street", "Mustaqillik Avenue", "Buyuk Ipak Yuli Street"}},
+	{"Samarkand", 110, "the historic Registan district", []string{"Registan Street", "University Boulevard", "Bobur Mirzo Street", "Dahbed Street", "Rudaki Street"}},
+	{"Bukhara", 100, "the old town and Lyabi-Hauz", []string{"Eshoni Pir Street", "Bakhowuddin Naqshband Street", "Mekhtar Anbar Street", "Samarkand Street", "Gijduvon Street"}},
+	{"Khiva", 95, "the walled city of Itchan Kala", []string{"Pahlavon Mahmud Street", "Islam Khodja Street", "Kalta Minor Street", "Khanqa Street", "A. Boltaev Street"}},
+	{"Nukus", 85, "the city center and Savitsky Museum", []string{"Dosnazarov Street", "Karakalpakstan Street", "A. Shamuratov Street", "Ernazar Alakoz Street", "Berdaq Street"}},
+	{"Andijan", 90, "Andijan's central parks and markets", []string{"Navoi Avenue", "Mustaqillik Street", "Bobur Avenue", "Cho'lpon Avenue", "Mashrab Street"}},
+	{"Fergana", 95, "Fergana's tree-lined central avenues", []string{"Mustaqillik Street", "Al-Farg'oniy Street", "Murabbiylar Street", "Sayilgoh Street", "Yuksalish Street"}},
+	{"Namangan", 90, "Namangan's gardens and historic center", []string{"Boburshoh Street", "Uychi Street", "Istiqlol Street", "Chorsu Street", "Nodira Street"}},
+	{"Qarshi", 85, "the old city and Kashkadarya riverfront", []string{"Mustaqillik Avenue", "Nasaf Street", "Amir Temur Street", "I.Karimov Street", "Bunyodkor Street"}},
+	{"Termez", 85, "the archaeological sites around ancient Termez", []string{"Al-Termiziy Street", "Fayoztepa Street", "Hakim Termiziy Street", "At-Termiziy Avenue", "Istiqlol Street"}},
+	{"Urgench", 90, "Urgench's central bazaar and avenues", []string{"Al-Khorezmi Street", "Pahlavon Mahmud Street", "Mustaqillik Street", "Tinchlik Street", "Yoshlik Street"}},
+	{"Jizzakh", 85, "the foothills and central Jizzakh", []string{"Sharof Rashidov Avenue", "Mustaqillik Street", "Sayiljoyi Street", "Istiqlol Street", "Dustlik Street"}},
+	{"Gulistan", 80, "the quiet center of Syrdarya region", []string{"Saykhun Street", "Istiqlol Street", "Mustaqillik Avenue", "Navruz Street", "Bunyodkor Street"}},
+	{"Navoi", 90, "Navoi's parks and business district", []string{"Galaba Street", "Memor Street", "Navoiy Avenue", "Istiqlol Street", "Khalklar Dustligi Avenue"}},
+	{"Kokand", 90, "the historic palace district of Kokand", []string{"Turkestan Street", "Istiklol Street", "Amir Temur Street", "Charxiy Street", "Muqimiy Street"}},
+	{"Margilan", 85, "Margilan's silk workshops and old town", []string{"Mustaqillik Street", "Ipak Yuli Street", "Burhoniddin Margiloniy Street", "Atlas Street", "Yangi Hayot Street"}},
+	{"Shahrisabz", 90, "the heritage sites of old Shahrisabz", []string{"Ipak Yuli Street", "Shahrisabz Street", "Amir Temur Avenue", "Kesh Street", "Oqsaroy Street"}},
+	{"Chirchiq", 85, "the riverside parks and central Chirchiq", []string{"Amir Temur Street", "Navoiy Street", "Istiqlol Street", "Mustaqillik Avenue", "Obod Street"}},
+	{"Angren", 80, "the mountain foothills and Angren center", []string{"Furqat Street", "Navoiy Avenue", "Mustaqillik Street", "Istiqlol Street", "Yangi Angren Street"}},
+	{"Yangiyul", 80, "the orchards and markets around Yangiyul", []string{"Samarqand Street", "Toshkent Street", "Mustaqillik Street", "Navoiy Street", "Istiqlol Avenue"}},
+}
+
+var hotelBrands = []string{
+	"Silk Road", "Orient Star", "Zarafshan", "Caravan", "Grand Avenue",
+	"Garden Plaza", "Registan", "Sogdiana", "Amir Temur", "Royal Garden",
+	"Navruz", "Samarqand", "Khorezm", "Atlas", "Afrosiyob",
+	"Comfort House", "Meridian", "Panorama", "City Park", "Arkanchi",
+	"Old Town", "Laziz", "Ramada", "Central Palace", "Minor",
+	"Golden Valley", "Ipak Yuli", "Shahristan", "Turon", "Asia",
+	"Chinor", "Safar", "Munis", "Bibi Khanum", "Aksaray",
+	"Jannat", "Sultan", "Rohat", "Malika", "Diyor",
+	"Bahor", "Yasmin", "Orom", "Sahro", "Anor",
+	"Bek", "Grand", "Elite", "Siyavush", "Dunyo",
+}
+
+var roomTypes = []RoomSeed{
+	{Name: "Economy Single", CapacityAdults: 1, AreaSqm: 18, Beds: "1 single bed", Amenities: []string{"wifi", "air_conditioning"}, PricePerNight: 240_000, TotalInventory: 8},
+	{Name: "Standard Double", CapacityAdults: 2, AreaSqm: 25, Beds: "1 double bed", Amenities: []string{"wifi", "air_conditioning"}, PricePerNight: 360_000, TotalInventory: 10},
+	{Name: "Superior Twin", CapacityAdults: 2, AreaSqm: 30, Beds: "2 single beds", Amenities: []string{"wifi", "air_conditioning", "desk"}, PricePerNight: 480_000, TotalInventory: 7},
+	{Name: "Deluxe King", CapacityAdults: 2, CapacityChildren: 1, AreaSqm: 38, Beds: "1 king bed", Amenities: []string{"wifi", "air_conditioning", "minibar", "breakfast"}, PricePerNight: 650_000, TotalInventory: 5},
+	{Name: "Family Room", CapacityAdults: 2, CapacityChildren: 2, AreaSqm: 48, Beds: "1 double bed and 2 single beds", Amenities: []string{"wifi", "air_conditioning", "breakfast"}, PricePerNight: 820_000, TotalInventory: 4},
+	{Name: "Executive Suite", CapacityAdults: 3, CapacityChildren: 1, AreaSqm: 62, Beds: "1 king bed and 1 sofa bed", Amenities: []string{"wifi", "air_conditioning", "minibar", "breakfast", "living_area"}, PricePerNight: 1_150_000, TotalInventory: 3},
+}
+
+var hotelPhotos = []string{
+	"https://images.unsplash.com/photo-1566073771259-6a8506099945",
+	"https://images.unsplash.com/photo-1542314831-068cd1dbfeeb",
+	"https://images.unsplash.com/photo-1564501049412-61c2a3083791",
+	"https://images.unsplash.com/photo-1571896349842-33c89424de2d",
 }
 
 func main() {
@@ -131,6 +127,71 @@ func main() {
 	log.Println("Database seeded successfully")
 }
 
+func generateHotels() []HotelSeed {
+	hotels := make([]HotelSeed, 0, 1000)
+	for cityIndex, city := range seedCities {
+		for hotelIndex := 0; hotelIndex < 50; hotelIndex++ {
+			sequence := cityIndex*50 + hotelIndex
+			stars := int16(1 + (sequence*7+cityIndex*3)%5)
+			roomCount := 2 + sequence%5
+			checkIn := []string{"14:00", "15:00", "13:00"}[sequence%3]
+			checkOut := []string{"11:00", "12:00"}[sequence%2]
+			hotel := HotelSeed{
+				ID:           stableUUID(fmt.Sprintf("hotel/%04d", sequence)),
+				Name:         fmt.Sprintf("%s %s Hotel", hotelBrands[hotelIndex], city.Name),
+				City:         city.Name,
+				Address:      fmt.Sprintf("%s %d", city.Streets[hotelIndex%len(city.Streets)], 3+(hotelIndex*7)%180),
+				Stars:        stars,
+				Description:  fmt.Sprintf("A %s stay near %s, with attentive service and easy access to local dining and attractions.", []string{"welcoming", "well-appointed", "family-friendly", "comfortable", "stylish"}[sequence%5], city.Highlight),
+				Amenities:    hotelAmenities(stars, sequence),
+				Photos:       []string{hotelPhotos[sequence%len(hotelPhotos)]},
+				CheckInTime:  checkIn,
+				CheckOutTime: checkOut,
+				Rooms:        make([]RoomSeed, roomCount),
+			}
+
+			for roomIndex := 0; roomIndex < roomCount; roomIndex++ {
+				room := roomTypes[roomIndex]
+				room.ID = stableUUID(fmt.Sprintf("hotel/%04d/room/%d", sequence, roomIndex))
+				room.Photos = []string{}
+				room.PricePerNight = room.PricePerNight * int64(city.PriceFactor) / 100
+				room.PricePerNight = room.PricePerNight * int64(80+int(stars)*10) / 100
+				room.TotalInventory = 3 + (sequence+roomIndex*3)%10
+				room.TotalReserved = (sequence + roomIndex) % (room.TotalInventory + 1)
+				hotel.Rooms[roomIndex] = room
+			}
+			hotels = append(hotels, hotel)
+		}
+	}
+	return hotels
+}
+
+func hotelAmenities(stars int16, sequence int) []string {
+	amenities := []string{"wifi", "air_conditioning"}
+	if sequence%3 != 0 {
+		amenities = append(amenities, "parking")
+	}
+	if stars >= 3 {
+		amenities = append(amenities, "restaurant")
+	}
+	if stars >= 4 {
+		amenities = append(amenities, "gym")
+	}
+	if stars == 5 {
+		amenities = append(amenities, "pool", "spa")
+	}
+	return amenities
+}
+
+func stableUUID(key string) string {
+	sum := sha256.Sum256([]byte("hotels-seed-v1/" + key))
+	id := hex.EncodeToString(sum[:16])
+	id = id[:12] + "8" + id[13:]
+	variant := "89ab"[sum[8]>>6]
+	id = id[:16] + string(variant) + id[17:]
+	return fmt.Sprintf("%s-%s-%s-%s-%s", id[:8], id[8:12], id[12:16], id[16:20], id[20:32])
+}
+
 func seed(ctx context.Context, pool *pgxpool.Pool) error {
 	tx, err := pool.Begin(ctx)
 	if err != nil {
@@ -142,29 +203,28 @@ func seed(ctx context.Context, pool *pgxpool.Pool) error {
 		}
 	}()
 
-	// Clears existing hotel data and dependent room/inventory records.
-	_, err = tx.Exec(ctx, `
-		TRUNCATE TABLE room_type_inventory, room_types, hotels
-		CASCADE
-	`)
-	if err != nil {
-		return err
-	}
-
 	startDate := time.Now().UTC().Truncate(24 * time.Hour)
 	endDate := startDate.AddDate(1, 0, 0)
 
-	for _, hotel := range hotels {
-		var hotelID string
-
-		err := tx.QueryRow(ctx, `
+	for _, hotel := range generateHotels() {
+		_, err := tx.Exec(ctx, `
 			INSERT INTO hotels (
-				name, city, address, stars, description,
+				id, name, city, address, stars, description,
 				amenities, photos, check_in_time, check_out_time
 			)
-			VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
-			RETURNING id
+			VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+			ON CONFLICT (id) DO UPDATE SET
+				name = EXCLUDED.name,
+				city = EXCLUDED.city,
+				address = EXCLUDED.address,
+				stars = EXCLUDED.stars,
+				description = EXCLUDED.description,
+				amenities = EXCLUDED.amenities,
+				photos = EXCLUDED.photos,
+				check_in_time = EXCLUDED.check_in_time,
+				check_out_time = EXCLUDED.check_out_time
 		`,
+			hotel.ID,
 			hotel.Name,
 			hotel.City,
 			hotel.Address,
@@ -174,24 +234,31 @@ func seed(ctx context.Context, pool *pgxpool.Pool) error {
 			hotel.Photos,
 			hotel.CheckInTime,
 			hotel.CheckOutTime,
-		).Scan(&hotelID)
-
+		)
 		if err != nil {
-			return fmt.Errorf("insert hotel %q: %w", hotel.Name, err)
+			return fmt.Errorf("upsert hotel %q: %w", hotel.Name, err)
 		}
 
 		for _, room := range hotel.Rooms {
-			var roomID string
-
-			err := tx.QueryRow(ctx, `
+			_, err := tx.Exec(ctx, `
 				INSERT INTO room_types (
-					hotel_id, name, capacity_adults, capacity_children,
+					id, hotel_id, name, capacity_adults, capacity_children,
 					area_sqm, beds, amenities, photos, price_per_night
 				)
-				VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
-				RETURNING id
+				VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+				ON CONFLICT (id) DO UPDATE SET
+					hotel_id = EXCLUDED.hotel_id,
+					name = EXCLUDED.name,
+					capacity_adults = EXCLUDED.capacity_adults,
+					capacity_children = EXCLUDED.capacity_children,
+					area_sqm = EXCLUDED.area_sqm,
+					beds = EXCLUDED.beds,
+					amenities = EXCLUDED.amenities,
+					photos = EXCLUDED.photos,
+					price_per_night = EXCLUDED.price_per_night
 			`,
-				hotelID,
+				room.ID,
+				hotel.ID,
 				room.Name,
 				room.CapacityAdults,
 				room.CapacityChildren,
@@ -200,10 +267,9 @@ func seed(ctx context.Context, pool *pgxpool.Pool) error {
 				room.Amenities,
 				room.Photos,
 				room.PricePerNight,
-			).Scan(&roomID)
-
+			)
 			if err != nil {
-				return fmt.Errorf("insert room %q: %w", room.Name, err)
+				return fmt.Errorf("upsert room %q at %q: %w", room.Name, hotel.Name, err)
 			}
 
 			_, err = tx.Exec(ctx, `
@@ -216,16 +282,17 @@ func seed(ctx context.Context, pool *pgxpool.Pool) error {
 					$5::date,
 					INTERVAL '1 day'
 				) AS d
+				ON CONFLICT (room_type_id, date) DO UPDATE SET
+					total_inventory = GREATEST(room_type_inventory.total_reserved, EXCLUDED.total_inventory)
 			`,
-				roomID,
+				room.ID,
 				room.TotalInventory,
 				room.TotalReserved,
 				startDate,
 				endDate,
 			)
-
 			if err != nil {
-				return fmt.Errorf("insert inventory for %q: %w", room.Name, err)
+				return fmt.Errorf("upsert inventory for %q at %q: %w", room.Name, hotel.Name, err)
 			}
 		}
 	}
