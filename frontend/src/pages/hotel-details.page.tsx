@@ -1,6 +1,7 @@
 import { ArrowLeft, Clock, MapPin, TriangleAlert } from 'lucide-react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { Button } from '@/shared/components/ui/button.component'
+import { Card } from '@/shared/components/ui/card.component'
 import { Skeleton } from '@/shared/components/ui/skeleton.component'
 import { StateMessage } from '@/shared/components/state-message.component'
 import { formatDisplayDate, nightsBetween } from '@/shared/lib/date.util'
@@ -63,18 +64,20 @@ export function HotelDetailsPage() {
               <AmenityList amenities={hotel.amenities} />
             </div>
 
-            <dl className="space-y-3 self-start rounded-lg border bg-card p-5 text-sm">
-              <div className="flex items-center gap-2">
-                <Clock className="size-4 text-muted-foreground" aria-hidden />
-                <dt className="text-muted-foreground">Check-in from</dt>
-                <dd className="ml-auto font-medium">{hotel.check_in_time}</dd>
-              </div>
-              <div className="flex items-center gap-2">
-                <Clock className="size-4 text-muted-foreground" aria-hidden />
-                <dt className="text-muted-foreground">Check-out by</dt>
-                <dd className="ml-auto font-medium">{hotel.check_out_time}</dd>
-              </div>
-            </dl>
+            <Card className="self-start shadow-none">
+              <dl className="space-y-3 p-5 text-sm">
+                <div className="flex items-center gap-2">
+                  <Clock className="size-4 text-muted-foreground" aria-hidden />
+                  <dt className="text-muted-foreground">Check-in from</dt>
+                  <dd className="ml-auto font-medium">{hotel.check_in_time}</dd>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Clock className="size-4 text-muted-foreground" aria-hidden />
+                  <dt className="text-muted-foreground">Check-out by</dt>
+                  <dd className="ml-auto font-medium">{hotel.check_out_time}</dd>
+                </div>
+              </dl>
+            </Card>
           </div>
 
           <section className="space-y-4">
@@ -92,7 +95,7 @@ export function HotelDetailsPage() {
             ) : (
               <div className="space-y-4">
                 {hotel.rooms.map((room) => (
-                  <RoomCard key={room.id} room={room} nights={nights} />
+                  <RoomCard key={room.id} room={room} nights={nights} queryString={params.toString()} />
                 ))}
               </div>
             )}

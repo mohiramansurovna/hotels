@@ -1,6 +1,8 @@
 # Hotels frontend
 
-React + Vite + TypeScript, Tailwind v4, shadcn-style components, TanStack Query, React Router, Zod.
+React + Vite + TypeScript, Tailwind v4, shadcn/ui New York components with the Zinc palette, TanStack Query,
+React Router, and Zod. Shadcn configuration lives in `components.json`; shared primitives live in
+`src/shared/components/ui`.
 
 ## Run
 

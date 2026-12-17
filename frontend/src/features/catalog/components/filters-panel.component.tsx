@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Button } from '@/shared/components/ui/button.component'
+import { Card } from '@/shared/components/ui/card.component'
 import { Checkbox } from '@/shared/components/ui/checkbox.component'
 import { Input } from '@/shared/components/ui/input.component'
 import { Label } from '@/shared/components/ui/label.component'
@@ -64,7 +65,7 @@ export function FiltersPanel({ filters, onChange, onClear }: FiltersPanelProps) 
   }
 
   return (
-    <div className="space-y-6 rounded-lg border bg-card p-5">
+    <Card className="space-y-6 p-5 shadow-none">
       <div className="flex items-center justify-between">
         <h2 className="text-base font-semibold">Filters</h2>
         {hasActiveFilters && (
@@ -116,6 +117,6 @@ export function FiltersPanel({ filters, onChange, onClear }: FiltersPanelProps) 
         selected={filters.roomAmenities}
         onChange={(next) => onChange({ roomAmenities: next })}
       />
-    </div>
+    </Card>
   )
 }

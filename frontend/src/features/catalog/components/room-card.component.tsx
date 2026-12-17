@@ -1,4 +1,6 @@
 import { BedDouble, Maximize2, Users } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { Button } from '@/shared/components/ui/button.component'
 import { Card } from '@/shared/components/ui/card.component'
 import { formatPrice } from '@/shared/lib/format-price.util'
 import { pluralize } from '@/shared/lib/date.util'
@@ -8,9 +10,10 @@ import { AmenityList } from './amenity-list.component'
 type RoomCardProps = {
   room: HotelRoom
   nights: number | null
+  queryString?: string
 }
 
-export function RoomCard({ room, nights }: RoomCardProps) {
+export function RoomCard({ room, nights, queryString = '' }: RoomCardProps) {
   const cover = room.photos[0]
   const perNight = room.price_per_night
   // use the backend total when it exists, otherwise work it out from the chosen dates
@@ -70,6 +73,13 @@ export function RoomCard({ room, nights }: RoomCardProps) {
             )}
           </div>
         )}
+        <div className="flex shrink-0 items-end">
+          <Button asChild variant="outline">
+            <Link to={`/rooms/${encodeURIComponent(room.id)}${queryString ? `?${queryString}` : ''}`}>
+              View room details
+            </Link>
+          </Button>
+        </div>
       </div>
     </Card>
   )

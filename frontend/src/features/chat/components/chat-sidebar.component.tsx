@@ -7,7 +7,16 @@ import {
 } from '@/features/chat/api/chat.api'
 import type { ChatSession } from '@/features/chat/api/chat.schema'
 import { HttpError } from '@/shared/api/http.client'
+import { Alert, AlertDescription } from '@/shared/components/ui/alert.component'
 import { Button } from '@/shared/components/ui/button.component'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/shared/components/ui/select.component'
+import { Textarea } from '@/shared/components/ui/textarea.component'
 
 type ChatMessage = {
   role: 'user' | 'assistant'
@@ -192,33 +201,32 @@ export function ChatSidebar({ open, accessToken, onClose }: ChatSidebarProps) {
       </div>
 
       <div className="shrink-0 space-y-2 border-b px-4 py-3">
-        <label className="sr-only" htmlFor="chat-session-select">
-          Select a previous chat
-        </label>
-        <select
-          id="chat-session-select"
-          className="h-10 w-full rounded-md border border-input bg-card px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-60"
-          value={sessionId ?? ''}
-          disabled={!sessionsLoaded || sessions.length === 0 || isLoadingSession || isSending}
-          onChange={(event) => void selectSession(event.target.value)}
+        <Select
+          value={sessionsLoaded ? sessionId ?? 'new' : undefined}
+          disabled={!sessionsLoaded || Boolean(sessionsError) || isLoadingSession || isSending}
+          onValueChange={(value) => void selectSession(value === 'new' ? '' : value)}
         >
-          <option value="">
-            {sessionsLoaded
-              ? sessions.length > 0
-                ? 'New conversation'
-                : 'No previous chats'
-              : 'Loading chats…'}
-          </option>
-          {sessions.map((session) => (
-            <option key={session.id} value={session.id}>
-              {getSessionLabel(session)}
-            </option>
-          ))}
-        </select>
+          <SelectTrigger id="chat-session-select" aria-label="Select a previous chat">
+            <SelectValue
+              placeholder={sessionsLoaded ? 'Choose a conversation' : 'Loading chats…'}
+            />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="new">New conversation</SelectItem>
+            {sessions.map((session) => (
+              <SelectItem key={session.id} value={session.id}>
+                {getSessionLabel(session)}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        {sessionsLoaded && sessions.length === 0 && !sessionsError && (
+          <p className="text-xs text-muted-foreground">No previous chats yet.</p>
+        )}
         {sessionsError && (
-          <p role="alert" className="text-sm text-destructive">
-            {sessionsError}
-          </p>
+          <Alert variant="destructive" className="px-3 py-2">
+            <AlertDescription>{sessionsError}</AlertDescription>
+          </Alert>
         )}
       </div>
 
@@ -263,23 +271,23 @@ export function ChatSidebar({ open, accessToken, onClose }: ChatSidebarProps) {
           </p>
         )}
         {error && (
-          <p role="alert" className="rounded-md border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">
-            {error}
-          </p>
+          <Alert variant="destructive">
+            <AlertDescription>{error}</AlertDescription>
+          </Alert>
         )}
         {sessionLoadError && (
-          <p role="alert" className="rounded-md border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">
-            {sessionLoadError}
-          </p>
+          <Alert variant="destructive">
+            <AlertDescription>{sessionLoadError}</AlertDescription>
+          </Alert>
         )}
         <div ref={bottomRef} />
       </div>
 
       <form onSubmit={handleSubmit} className="shrink-0 border-t p-4">
         <div className="flex items-end gap-2 rounded-xl border bg-background p-2 focus-within:ring-2 focus-within:ring-ring">
-          <textarea
+          <Textarea
             aria-label="Your message"
-            className="max-h-32 min-h-10 flex-1 resize-none bg-transparent px-2 py-2 text-sm outline-none placeholder:text-muted-foreground"
+            className="min-h-10 max-h-32 flex-1 resize-none border-0 bg-transparent px-2 py-2 shadow-none focus-visible:ring-0"
             placeholder="Write a message…"
             rows={1}
             value={draft}

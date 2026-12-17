@@ -31,6 +31,11 @@ export function formatDisplayDate(value: string): string {
   }).format(time)
 }
 
+export function toApiDate(value: string): string {
+  const [year, month, day] = value.split('-')
+  return `${day}-${month}-${year}`
+}
+
 export function pluralize(count: number, singular: string, plural = `${singular}s`): string {
   return `${count} ${count === 1 ? singular : plural}`
 }

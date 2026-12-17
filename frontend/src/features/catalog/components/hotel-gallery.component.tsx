@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { ImageOff } from 'lucide-react'
+import { Button } from '@/shared/components/ui/button.component'
 import { cn } from '@/shared/lib/cn.util'
 
 type HotelGalleryProps = {
@@ -30,19 +31,21 @@ export function HotelGallery({ photos, name }: HotelGalleryProps) {
       {photos.length > 1 && (
         <div className="flex gap-2 overflow-x-auto pb-1">
           {photos.map((photo, index) => (
-            <button
+            <Button
               key={photo}
               type="button"
+              variant="ghost"
+              size="icon"
               onClick={() => setSelected(index)}
               aria-label={`Show photo ${index + 1}`}
               aria-current={index === selected}
-              className={cn(
-                'h-16 w-24 shrink-0 overflow-hidden rounded-md border-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                index === selected ? 'border-primary' : 'border-transparent opacity-70 hover:opacity-100',
-              )}
+            className={cn(
+              'h-16 w-24 shrink-0 overflow-hidden rounded-md border-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+              index === selected ? 'border-primary' : 'border-transparent opacity-70 hover:opacity-100',
+            )}
             >
               <img src={photo} alt="" className="size-full object-cover" loading="lazy" />
-            </button>
+            </Button>
           ))}
         </div>
       )}

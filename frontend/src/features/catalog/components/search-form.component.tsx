@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Search } from 'lucide-react'
+import { Alert, AlertDescription } from '@/shared/components/ui/alert.component'
 import { Button } from '@/shared/components/ui/button.component'
 import { Input } from '@/shared/components/ui/input.component'
 import { Label } from '@/shared/components/ui/label.component'
@@ -120,9 +121,9 @@ export function SearchForm({ initial, onSubmit }: SearchFormProps) {
       </div>
 
       {error && (
-        <p role="alert" className="text-sm text-destructive">
-          {error}
-        </p>
+        <Alert variant="destructive" className="px-3 py-2">
+          <AlertDescription>{error}</AlertDescription>
+        </Alert>
       )}
     </form>
   )

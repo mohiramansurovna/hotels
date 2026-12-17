@@ -76,8 +76,22 @@ export const hotelDetailsSchema = z.object({
     .transform((value) => value ?? []),
 })
 
+export const roomDetailsSchema = z.object({
+  id: z.string(),
+  hotel_id: z.string(),
+  name: z.string(),
+  capacity_adults: z.number(),
+  capacity_children: z.number(),
+  area_sqm: z.number(),
+  beds: z.string(),
+  amenities: stringList,
+  photos: stringList,
+  price_per_night: z.number(),
+})
+
 export type SearchRoom = z.infer<typeof searchRoomSchema>
 export type SearchHotel = z.infer<typeof searchHotelSchema>
 export type SearchResult = z.infer<typeof searchResultSchema>
 export type HotelRoom = z.infer<typeof hotelRoomSchema>
 export type HotelDetails = z.infer<typeof hotelDetailsSchema>
+export type RoomDetails = z.infer<typeof roomDetailsSchema>

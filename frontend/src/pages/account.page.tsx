@@ -4,7 +4,9 @@ import { Navigate, useNavigate } from 'react-router-dom'
 import { useAuth } from '@/features/auth/auth.context'
 import { parseUserProfile, type UserProfile } from '@/features/auth/api/auth.api'
 import { HttpError, httpGet, httpPut } from '@/shared/api/http.client'
+import { Alert, AlertDescription } from '@/shared/components/ui/alert.component'
 import { Button } from '@/shared/components/ui/button.component'
+import { Card, CardContent, CardHeader } from '@/shared/components/ui/card.component'
 import { Input } from '@/shared/components/ui/input.component'
 import { Label } from '@/shared/components/ui/label.component'
 
@@ -33,29 +35,35 @@ export function AccountPage() {
 
   return (
     <section className="mx-auto max-w-xl px-4 py-12 sm:px-6">
-      <div className="rounded-xl border bg-card p-6 shadow-sm sm:p-8">
-        <h1 className="text-3xl font-semibold">Your account</h1>
-        {profileQuery.isPending ? (
-          <p className="mt-4 text-sm text-muted-foreground">Loading your profile…</p>
-        ) : profileQuery.isError && !profileMissing ? (
-          <p className="mt-4 text-sm text-destructive" role="alert">
-            {profileQuery.error instanceof Error
-              ? profileQuery.error.message
-              : 'Could not load your profile.'}
-          </p>
-        ) : (
-          <>
-            <p className="mt-2 text-sm text-muted-foreground">
-              {profileMissing ? 'Complete your profile to get started.' : profileQuery.data?.email}
-            </p>
-            <ProfileEditor
-              key={profileQuery.data?.id ?? 'new'}
-              token={accessToken}
-              profile={profileQuery.data ?? null}
-            />
-          </>
-        )}
-      </div>
+      <Card>
+        <CardHeader>
+          <h1 className="text-3xl font-semibold">Your account</h1>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          {profileQuery.isPending ? (
+            <p className="text-sm text-muted-foreground">Loading your profile…</p>
+          ) : profileQuery.isError && !profileMissing ? (
+            <Alert variant="destructive">
+              <AlertDescription>
+                {profileQuery.error instanceof Error
+                  ? profileQuery.error.message
+                  : 'Could not load your profile.'}
+              </AlertDescription>
+            </Alert>
+          ) : (
+            <>
+              <p className="text-sm text-muted-foreground">
+                {profileMissing ? 'Complete your profile to get started.' : profileQuery.data?.email}
+              </p>
+              <ProfileEditor
+                key={profileQuery.data?.id ?? 'new'}
+                token={accessToken}
+                profile={profileQuery.data ?? null}
+              />
+            </>
+          )}
+        </CardContent>
+      </Card>
     </section>
   )
 }
@@ -91,7 +99,7 @@ function ProfileEditor({ token, profile }: { token: string; profile: UserProfile
   }
 
   return (
-    <form className="mt-6 space-y-4" onSubmit={submitProfile}>
+    <form className="space-y-4" onSubmit={submitProfile}>
       <div className="space-y-2">
         <Label htmlFor="firstName">First name</Label>
         <Input
@@ -124,14 +132,18 @@ function ProfileEditor({ token, profile }: { token: string; profile: UserProfile
         />
       </div>
       {saveProfile.isError && (
-        <p className="text-sm text-destructive" role="alert">
-          {saveProfile.error instanceof Error
-            ? saveProfile.error.message
-            : 'Could not save your profile.'}
-        </p>
+        <Alert variant="destructive">
+          <AlertDescription>
+            {saveProfile.error instanceof Error
+              ? saveProfile.error.message
+              : 'Could not save your profile.'}
+          </AlertDescription>
+        </Alert>
       )}
       {saveProfile.isSuccess && (
-        <p className="text-sm text-primary" role="status">Profile saved.</p>
+        <p className="text-sm text-primary" role="status">
+          Profile saved.
+        </p>
       )}
       <Button type="submit" disabled={saveProfile.isPending}>
         {saveProfile.isPending ? 'Saving…' : 'Save profile'}
