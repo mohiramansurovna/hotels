@@ -10,9 +10,11 @@ import (
 	"github.com/joho/godotenv"
 	"github.com/mohiramansurovna/hotels/backend/internal/application/booking"
 	"github.com/mohiramansurovna/hotels/backend/internal/application/catalog"
+	"github.com/mohiramansurovna/hotels/backend/internal/application/chat"
 	"github.com/mohiramansurovna/hotels/backend/internal/application/identity"
 	"github.com/mohiramansurovna/hotels/backend/internal/infrastructure/cognito"
 	"github.com/mohiramansurovna/hotels/backend/internal/infrastructure/db"
+	"github.com/mohiramansurovna/hotels/backend/internal/infrastructure/gemini"
 	"github.com/mohiramansurovna/hotels/backend/internal/infrastructure/repositories"
 	"github.com/mohiramansurovna/hotels/backend/internal/interface/controllers"
 	"github.com/mohiramansurovna/hotels/backend/internal/interface/middleware"
@@ -66,9 +68,24 @@ func main() {
 	bookingService := booking.NewBookingService(bookingsRepo)
 	bookingsController := controllers.NewBookingsController(createBookingUseCase, bookingService, middleware.Auth(provider))
 
+	//CHAT
+	geminiAPIKey := os.Getenv("GEMINI_API_KEY")
+	if geminiAPIKey == "" {
+		log.Fatal("GEMINI_API_KEY is not set")
+	}
+	llmClient, err := gemini.NewClient(ctx, geminiAPIKey, os.Getenv("GEMINI_MODEL"), nil)
+	if err != nil {
+		log.Fatal(err)
+	}
+	chatsRepo := repositories.NewChatsRepository(pool)
+	chatsService := chat.NewChatsService(chatsRepo, usersRepo)
+	sendMessageTxRunner := db.NewTxRunner(pool)
+	sendMessageUseCase := chat.NewSendMessageUseCase(chatsRepo, usersRepo, llmClient, sendMessageTxRunner)
+	chatController := controllers.NewChatController(sendMessageUseCase, chatsService, middleware.Auth(provider))
+
 	srv := &http.Server{
 		Addr:              ":" + os.Getenv("APP_PORT"),
-		Handler:           newRouter(healthController, catalogController, bookingsController, identityController),
+		Handler:           newRouter(healthController, catalogController, bookingsController, identityController, chatController),
 		ReadHeaderTimeout: time.Second * 5,
 	}
 
@@ -87,11 +104,12 @@ func loadEnv() {
 	}
 }
 
-func newRouter(hc *controllers.HealthController, cc *controllers.CatalogController, bc *controllers.BookingsController, ic *controllers.IdentityController) *http.ServeMux {
+func newRouter(hc *controllers.HealthController, cc *controllers.CatalogController, bc *controllers.BookingsController, ic *controllers.IdentityController, chc *controllers.ChatController) *http.ServeMux {
 	mux := http.NewServeMux()
 	cc.Routes(mux)
 	hc.Routes(mux)
 	bc.Routes(mux)
 	ic.Routes(mux)
+	chc.Routes(mux)
 	return mux
 }
