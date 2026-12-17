@@ -9,6 +9,8 @@ import (
 	"github.com/mohiramansurovna/hotels/backend/internal/application/ports"
 	"github.com/mohiramansurovna/hotels/backend/internal/core/bookings"
 	"github.com/mohiramansurovna/hotels/backend/internal/core/chats"
+	"github.com/mohiramansurovna/hotels/backend/internal/core/hotels"
+	"github.com/mohiramansurovna/hotels/backend/internal/core/orders"
 	"github.com/mohiramansurovna/hotels/backend/internal/core/rooms"
 	"github.com/mohiramansurovna/hotels/backend/internal/core/users"
 )
@@ -64,16 +66,23 @@ func (r *Registry) Execute(ctx context.Context, user users.User, call chats.Tool
 func toolDomainError(toolName string, err error) ports.ToolOutput {
 	switch {
 	case errors.Is(err, chats.ErrInvalidArgs),
-		errors.Is(err, bookings.ErrInvalidDates),
+		errors.Is(err, orders.ErrInvalidAmount):
+		return toolError("VALIDATION", err.Error())
+	case errors.Is(err, bookings.ErrNotCancellable):
+		return toolError("CONFLICT", err.Error())
+	case errors.Is(err, bookings.ErrInvalidDates),
 		errors.Is(err, bookings.ErrInvalidQuantity),
 		errors.Is(err, bookings.ErrInvalidGuests),
 		errors.Is(err, bookings.ErrCapacityExceeded),
 		errors.Is(err, bookings.ErrEmptyBooking):
 		return toolError("VALIDATION", err.Error())
 	case errors.Is(err, rooms.ErrNotFound),
+		errors.Is(err, hotels.ErrNotFound),
 		errors.Is(err, bookings.ErrNotFound),
 		errors.Is(err, users.ErrUserNotFound):
 		return toolError("NOT_FOUND", err.Error())
+	case errors.Is(err, orders.ErrInvalidUser):
+		return toolError("FORBIDDEN", err.Error())
 	case errors.Is(err, rooms.ErrNotAvailable):
 		return toolError("NOT_AVAILABLE", err.Error())
 	default:

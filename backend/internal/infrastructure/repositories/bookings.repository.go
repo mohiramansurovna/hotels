@@ -86,6 +86,79 @@ func (r *BookingsRepository) FindByID(ctx context.Context, ID string) (bookings.
 	return toBookingDomain(row), nil
 }
 
+func (r *BookingsRepository) CancelByID(ctx context.Context, bookingID, userID string) (bookings.Booking, bool, error) {
+	var row bookingRow
+	err := db.Conn(ctx, r.pool).QueryRow(ctx, `
+		UPDATE bookings
+		SET status = 'cancelled', updated_at = now()
+		WHERE id = $1 AND user_id = $2 AND status IN ('pending', 'confirmed')
+		RETURNING id, user_id, status, total_price, expires_at, created_at, updated_at
+	`, bookingID, userID).Scan(
+		&row.ID,
+		&row.UserID,
+		&row.Status,
+		&row.TotalPrice,
+		&row.ExpiresAt,
+		&row.CreatedAt,
+		&row.UpdatedAt,
+	)
+	if err == nil {
+		return toBookingDomain(row), false, nil
+	}
+	if !errors.Is(err, pgx.ErrNoRows) {
+		return bookings.Booking{}, false, err
+	}
+
+	err = db.Conn(ctx, r.pool).QueryRow(ctx, `
+		SELECT id, user_id, status, total_price, expires_at, created_at, updated_at
+		FROM bookings
+		WHERE id = $1 AND user_id = $2
+	`, bookingID, userID).Scan(
+		&row.ID,
+		&row.UserID,
+		&row.Status,
+		&row.TotalPrice,
+		&row.ExpiresAt,
+		&row.CreatedAt,
+		&row.UpdatedAt,
+	)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return bookings.Booking{}, false, bookings.ErrNotFound
+	}
+	if err != nil {
+		return bookings.Booking{}, false, err
+	}
+
+	booking := toBookingDomain(row)
+	if booking.Status == bookings.StatusCancelled {
+		return booking, true, nil
+	}
+	return bookings.Booking{}, false, bookings.ErrNotCancellable
+}
+
+func (r *BookingsRepository) ListByUserID(ctx context.Context, userID string) ([]bookings.Booking, error) {
+	rows, err := db.Conn(ctx, r.pool).Query(ctx, `
+		SELECT id, user_id, status, total_price, expires_at, created_at, updated_at
+		FROM bookings
+		WHERE user_id = $1
+		ORDER BY created_at DESC, id DESC
+	`, userID)
+	if err != nil {
+		return nil, err
+	}
+
+	bookingRows, err := pgx.CollectRows(rows, pgx.RowToStructByName[bookingRow])
+	if err != nil {
+		return nil, err
+	}
+
+	result := make([]bookings.Booking, 0, len(bookingRows))
+	for _, row := range bookingRows {
+		result = append(result, toBookingDomain(row))
+	}
+	return result, nil
+}
+
 func (r *BookingsRepository) FindItemsByBookingID(ctx context.Context, bookingID string) ([]bookings.BookingItem, error) {
 	rows, err := db.Conn(ctx, r.pool).Query(ctx, `
 		SELECT id, room_id, quantity, adults, children, price_per_night, total_price, check_in, check_out
@@ -175,7 +248,5 @@ func toBookingItemDomain(r bookingItemRow, bookingID string) (bookings.BookingIt
 	}, nil
 }
 
-// func (r *BookingsRepository) ListByUserID(ctx context.Context, userID string) ([]bookings.Booking, error) {
-// }
 // func (r *BookingsRepository) Update(ctx context.Context /*update args not whole booking entity*/) (bookings.Booking, error) {
 // }

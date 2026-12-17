@@ -131,6 +131,25 @@ func (r *RoomsRepository) ReserveInventory(ctx context.Context, roomID string, c
 	return nil
 }
 
+func (r *RoomsRepository) ReleaseInventory(ctx context.Context, roomID string, checkIn, checkOut timec.Date, quantity int) error {
+	nights := checkIn.Nights(checkOut)
+	tag, err := db.Conn(ctx, r.pool).Exec(ctx, `
+		UPDATE room_type_inventory
+		SET total_reserved = total_reserved - $4
+		WHERE room_type_id = $1
+		  AND date >= $2
+		  AND date < $3
+		  AND total_reserved >= $4
+	`, roomID, checkIn.Value, checkOut.Value, quantity)
+	if err != nil {
+		return err
+	}
+	if int(tag.RowsAffected()) != nights {
+		return rooms.ErrReservationNotFound
+	}
+	return nil
+}
+
 type roomRow struct {
 	ID               pgtype.UUID `db:"id"`
 	HotelID          pgtype.UUID `db:"hotel_id"`

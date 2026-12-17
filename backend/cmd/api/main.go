@@ -17,6 +17,7 @@ import (
 	"github.com/mohiramansurovna/hotels/backend/internal/infrastructure/db"
 	"github.com/mohiramansurovna/hotels/backend/internal/infrastructure/gemini"
 	"github.com/mohiramansurovna/hotels/backend/internal/infrastructure/repositories"
+	infratools "github.com/mohiramansurovna/hotels/backend/internal/infrastructure/tools"
 	"github.com/mohiramansurovna/hotels/backend/internal/interface/controllers"
 	"github.com/mohiramansurovna/hotels/backend/internal/interface/middleware"
 )
@@ -66,8 +67,9 @@ func main() {
 	createBookTxRunner := db.NewTxRunner(pool)
 
 	createBookingUseCase := booking.NewCreateBookingUseCase(roomsRepo, bookingsRepo, usersRepo, createBookTxRunner)
-	bookingService := booking.NewBookingService(bookingsRepo)
-	bookingsController := controllers.NewBookingsController(createBookingUseCase, bookingService, middleware.Auth(provider))
+	cancelBookingUseCase := booking.NewCancelBookingUseCase(bookingsRepo, roomsRepo, usersRepo, createBookTxRunner)
+	bookingService := booking.NewBookingService(bookingsRepo, usersRepo)
+	bookingsController := controllers.NewBookingsController(createBookingUseCase, cancelBookingUseCase, bookingService, middleware.Auth(provider))
 
 	//ORDERS
 	ordersRepo := repositories.NewOrdersRepository(pool)
@@ -81,14 +83,23 @@ func main() {
 	if geminiAPIKey == "" {
 		log.Fatal("GEMINI_API_KEY is not set")
 	}
-	llmClient, err := gemini.NewClient(ctx, geminiAPIKey, os.Getenv("GEMINI_MODEL"), nil)
+	toolRegistry := infratools.NewRegistry(
+		infratools.NewSearchHotelsTool(catalogService),
+		infratools.NewGetHotelDetailsTool(catalogService),
+		infratools.NewCheckAvailabilityTool(catalogService),
+		infratools.NewCreateBookingTool(createBookingUseCase),
+		infratools.NewCreateOrderTool(createOrderUseCase),
+		infratools.NewGetMyBookingsTool(bookingService),
+		infratools.NewCancelBookingTool(cancelBookingUseCase),
+	)
+	llmClient, err := gemini.NewClient(ctx, geminiAPIKey, os.Getenv("GEMINI_MODEL"), toolRegistry.Definitions())
 	if err != nil {
 		log.Fatal(err)
 	}
 	chatsRepo := repositories.NewChatsRepository(pool)
 	chatsService := chat.NewChatsService(chatsRepo, usersRepo)
 	sendMessageTxRunner := db.NewTxRunner(pool)
-	sendMessageUseCase := chat.NewSendMessageUseCase(chatsRepo, usersRepo, llmClient, sendMessageTxRunner)
+	sendMessageUseCase := chat.NewSendMessageUseCase(chatsRepo, usersRepo, llmClient, toolRegistry, sendMessageTxRunner)
 	chatController := controllers.NewChatController(sendMessageUseCase, chatsService, middleware.Auth(provider))
 
 	srv := &http.Server{

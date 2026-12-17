@@ -10,6 +10,8 @@ import (
 	"github.com/mohiramansurovna/hotels/backend/internal/core/users"
 )
 
+const maxToolCallsPerTurn = 8
+
 type SendMessageInput struct {
 	SessionID string // empty -> new session
 	Text      string
@@ -24,11 +26,12 @@ type SendMessageUseCase struct {
 	chatsRepo chats.IRepository
 	usersRepo users.IRepository
 	llm       ports.LLMClient
+	tools     ports.IToolRegistry
 	txRunner  ports.TxRunner
 }
 
-func NewSendMessageUseCase(chatsRepo chats.IRepository, usersRepo users.IRepository, llm ports.LLMClient, txRunner ports.TxRunner) *SendMessageUseCase {
-	return &SendMessageUseCase{chatsRepo: chatsRepo, usersRepo: usersRepo, llm: llm, txRunner: txRunner}
+func NewSendMessageUseCase(chatsRepo chats.IRepository, usersRepo users.IRepository, llm ports.LLMClient, tools ports.IToolRegistry, txRunner ports.TxRunner) *SendMessageUseCase {
+	return &SendMessageUseCase{chatsRepo: chatsRepo, usersRepo: usersRepo, llm: llm, tools: tools, txRunner: txRunner}
 }
 
 func (uc *SendMessageUseCase) Execute(ctx context.Context, user users.User, in SendMessageInput) (SendMessageOutput, error) {
@@ -46,7 +49,7 @@ func (uc *SendMessageUseCase) Execute(ctx context.Context, user users.User, in S
 		if err != nil {
 			return SendMessageOutput{}, err
 		}
-		if session.UserID != user.ID {
+		if session.UserID != existingUser.ID {
 			return SendMessageOutput{}, chats.ErrSessionNotFound
 		}
 		history, err = uc.chatsRepo.ListMessagesBySessionID(ctx, session.ID)
@@ -56,36 +59,101 @@ func (uc *SendMessageUseCase) Execute(ctx context.Context, user users.User, in S
 	}
 
 	userMessage := chats.Message{Role: chats.RoleUser, Content: in.Text}
+	conversation := append(append([]chats.Message(nil), history...), userMessage)
+	pendingMessages := []chats.Message{userMessage}
+	systemPrompt := buildSystemPrompt(time.Now(), existingUser)
+	var reply chats.Message
+	toolCallCount := 0
 
-	resp, err := uc.llm.Chat(ctx, buildSystemPrompt(time.Now(), existingUser), toLLMMessages(append(history, userMessage)))
-	if err != nil {
-		return SendMessageOutput{}, err
-	}
-	if strings.TrimSpace(resp.Text) == "" {
-		return SendMessageOutput{}, chats.ErrEmptyReply
-	}
-	reply := chats.Message{Role: chats.RoleAssistant, Content: resp.Text}
+	persistPendingMessages := func() error {
+		if len(pendingMessages) == 0 {
+			return nil
+		}
 
-	return ports.Execute(ctx, uc.txRunner, func(txCtx context.Context) (SendMessageOutput, error) {
-		if isNew {
-			session, err = uc.chatsRepo.CreateSession(txCtx, chats.Session{UserID: existingUser.ID})
-			if err != nil {
+		persistSession := session
+		_, err := ports.Execute(ctx, uc.txRunner, func(txCtx context.Context) (struct{}, error) {
+			if isNew {
+				var err error
+				persistSession, err = uc.chatsRepo.CreateSession(txCtx, chats.Session{UserID: existingUser.ID})
+				if err != nil {
+					return struct{}{}, err
+				}
+			}
+
+			for _, message := range pendingMessages {
+				message.SessionID = persistSession.ID
+				if _, err := uc.chatsRepo.AppendMessage(txCtx, message); err != nil {
+					return struct{}{}, err
+				}
+			}
+			return struct{}{}, nil
+		})
+		if err != nil {
+			return err
+		}
+
+		session = persistSession
+		isNew = false
+		pendingMessages = nil
+		return nil
+	}
+
+	for {
+		resp, err := uc.llm.Chat(ctx, systemPrompt, toLLMMessages(conversation))
+		if err != nil {
+			return SendMessageOutput{}, err
+		}
+
+		if len(resp.ToolCalls) == 0 {
+			if strings.TrimSpace(resp.Text) == "" {
+				return SendMessageOutput{}, chats.ErrEmptyReply
+			}
+			reply = chats.Message{Role: chats.RoleAssistant, Content: resp.Text}
+			pendingMessages = append(pendingMessages, reply)
+			if err := persistPendingMessages(); err != nil {
+				return SendMessageOutput{}, err
+			}
+			break
+		}
+		if toolCallCount+len(resp.ToolCalls) > maxToolCallsPerTurn {
+			return SendMessageOutput{}, chats.ErrToolCallLimit
+		}
+		if uc.tools == nil {
+			return SendMessageOutput{}, chats.ErrToolRegistryUnavailable
+		}
+		toolCallCount += len(resp.ToolCalls)
+
+		assistantMessage := chats.Message{
+			Role:      chats.RoleAssistant,
+			Content:   resp.Text,
+			ToolCalls: resp.ToolCalls,
+		}
+		conversation = append(conversation, assistantMessage)
+		pendingMessages = append(pendingMessages, assistantMessage)
+		if err := persistPendingMessages(); err != nil {
+			return SendMessageOutput{}, err
+		}
+
+		for _, call := range resp.ToolCalls {
+			output := uc.tools.Execute(ctx, existingUser, call)
+			toolMessage := chats.Message{
+				Role:       chats.RoleTool,
+				Content:    output.Content,
+				ToolCallID: call.ID,
+				ToolName:   call.Name,
+			}
+			if output.UI != nil {
+				toolMessage.UI = *output.UI
+			}
+			conversation = append(conversation, toolMessage)
+			pendingMessages = append(pendingMessages, toolMessage)
+			if err := persistPendingMessages(); err != nil {
 				return SendMessageOutput{}, err
 			}
 		}
+	}
 
-		userMessage.SessionID = session.ID
-		if _, err := uc.chatsRepo.AppendMessage(txCtx, userMessage); err != nil {
-			return SendMessageOutput{}, err
-		}
-
-		reply.SessionID = session.ID
-		if _, err := uc.chatsRepo.AppendMessage(txCtx, reply); err != nil {
-			return SendMessageOutput{}, err
-		}
-
-		return SendMessageOutput{SessionID: session.ID, Reply: reply.Content}, nil
-	})
+	return SendMessageOutput{SessionID: session.ID, Reply: reply.Content}, nil
 }
 
 func toLLMMessages(msgs []chats.Message) []ports.LLMMessage {
@@ -96,6 +164,7 @@ func toLLMMessages(msgs []chats.Message) []ports.LLMMessage {
 			Content:    m.Content,
 			ToolCalls:  m.ToolCalls,
 			ToolCallID: m.ToolCallID,
+			ToolName:   m.ToolName,
 		})
 	}
 	return out

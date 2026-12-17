@@ -18,13 +18,15 @@ import (
 
 type BookingsController struct {
 	createBookingUseCase *booking.CreateBookingUseCase
+	cancelBookingUseCase *booking.CancelBookingUseCase
 	bookingService       *booking.BookingService
 	auth                 func(http.HandlerFunc) http.HandlerFunc
 }
 
-func NewBookingsController(createBookingUseCase *booking.CreateBookingUseCase, bookingService *booking.BookingService, auth func(http.HandlerFunc) http.HandlerFunc) *BookingsController {
+func NewBookingsController(createBookingUseCase *booking.CreateBookingUseCase, cancelBookingUseCase *booking.CancelBookingUseCase, bookingService *booking.BookingService, auth func(http.HandlerFunc) http.HandlerFunc) *BookingsController {
 	return &BookingsController{
 		createBookingUseCase: createBookingUseCase,
+		cancelBookingUseCase: cancelBookingUseCase,
 		bookingService:       bookingService,
 		auth:                 auth,
 	}
@@ -32,6 +34,7 @@ func NewBookingsController(createBookingUseCase *booking.CreateBookingUseCase, b
 
 func (c *BookingsController) Routes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /bookings/", c.auth(c.createBooking))
+	mux.HandleFunc("POST /bookings/{id}/cancel", c.auth(c.cancelBooking))
 	mux.HandleFunc("GET /bookings/{id}", c.findByID)
 }
 
@@ -69,8 +72,24 @@ func (c *BookingsController) createBooking(w http.ResponseWriter, r *http.Reques
 	httputils.WriteJson(w, http.StatusCreated, presenters.BookingsWithItemsPresenter(result))
 }
 
+func (c *BookingsController) cancelBooking(w http.ResponseWriter, r *http.Request) {
+	result, err := c.cancelBookingUseCase.Execute(r.Context(), users.User{
+		CognitoSub: middleware.Sub(r.Context()),
+	}, booking.CancelBookingInput{
+		BookingID: r.PathValue("id"),
+	})
+	if err != nil {
+		writeBookingsDomainError(w, err)
+		return
+	}
+
+	httputils.WriteJson(w, http.StatusOK, presenters.BookingsWithItemsPresenter(result))
+}
+
 func writeBookingsDomainError(w http.ResponseWriter, err error) {
 	switch {
+	case errors.Is(err, bookings.ErrNotCancellable):
+		httputils.WriteError(w, http.StatusConflict, err.Error())
 	case errors.Is(err, bookings.ErrInvalidDates),
 		errors.Is(err, bookings.ErrInvalidQuantity),
 		errors.Is(err, bookings.ErrInvalidGuests),

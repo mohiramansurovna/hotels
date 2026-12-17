@@ -9,6 +9,21 @@ const createdBookingSchema = z.object({
   expires_at: z.string(),
 })
 
+const bookingItemSchema = z.object({
+  room_id: z.string(),
+  quantity: z.number(),
+  adults: z.number(),
+  children: z.number(),
+  price_per_night: z.number(),
+  total_price: z.number(),
+  check_in: z.string(),
+  check_out: z.string(),
+})
+
+const cancelledBookingSchema = createdBookingSchema.extend({
+  items: z.array(bookingItemSchema),
+})
+
 type CreateBookingInput = {
   checkIn: string
   checkOut: string
@@ -37,4 +52,10 @@ export async function createBooking(input: CreateBookingInput, token: string) {
   return createdBookingSchema.parse(result)
 }
 
+export async function cancelBooking(bookingId: string, token: string) {
+  const result = await httpPost(`/bookings/${encodeURIComponent(bookingId)}/cancel`, {}, token)
+  return cancelledBookingSchema.parse(result)
+}
+
 export type CreatedBooking = z.infer<typeof createdBookingSchema>
+export type CancelledBooking = z.infer<typeof cancelledBookingSchema>

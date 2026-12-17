@@ -17,10 +17,14 @@ type Client struct {
 }
 
 // NewClient initializes the Gemini LLM adapter.
-// Pass tools if your assistant supports function calling, or nil for text-only.
-func NewClient(ctx context.Context, apiKey, model string, tools []*genai.Tool) (*Client, error) {
+func NewClient(ctx context.Context, apiKey, model string, definitions []ports.ToolDefinition) (*Client, error) {
 	if model == "" {
 		model = "gemini-3.5-flash-lite"
+	}
+
+	tools, err := toGenAITools(definitions)
+	if err != nil {
+		return nil, err
 	}
 
 	sdk, err := genai.NewClient(ctx, &genai.ClientConfig{
@@ -57,6 +61,42 @@ func (c *Client) Chat(ctx context.Context, system string, msgs []ports.LLMMessag
 	}
 
 	return fromGenAIResponse(resp)
+}
+
+func toGenAITools(definitions []ports.ToolDefinition) ([]*genai.Tool, error) {
+	if len(definitions) == 0 {
+		return nil, nil
+	}
+
+	declarations := make([]*genai.FunctionDeclaration, 0, len(definitions))
+	for _, definition := range definitions {
+		if definition.Name == "" {
+			return nil, fmt.Errorf("tool name cannot be empty")
+		}
+
+		var schema map[string]any
+		if len(definition.Parameters) > 0 {
+			if err := json.Unmarshal(definition.Parameters, &schema); err != nil {
+				return nil, fmt.Errorf("decode JSON schema for tool %q: %w", definition.Name, err)
+			}
+		} else {
+			schema = map[string]any{
+				"type":       "object",
+				"properties": map[string]any{},
+			}
+		}
+		if schema == nil || schema["type"] != "object" {
+			return nil, fmt.Errorf("tool %q parameters must be an object schema", definition.Name)
+		}
+
+		declarations = append(declarations, &genai.FunctionDeclaration{
+			Name:                 definition.Name,
+			Description:          definition.Description,
+			ParametersJsonSchema: schema,
+		})
+	}
+
+	return []*genai.Tool{{FunctionDeclarations: declarations}}, nil
 }
 
 func toGenAIContents(msgs []ports.LLMMessage) ([]*genai.Content, error) {

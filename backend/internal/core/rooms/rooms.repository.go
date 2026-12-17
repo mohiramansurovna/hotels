@@ -12,4 +12,5 @@ type IRepository interface {
 	ListByHotelID(ctx context.Context, hotelID string) ([]Room, error)
 	ListByIDs(ctx context.Context, IDs []string) ([]Room, error)
 	ReserveInventory(ctx context.Context, roomID string, checkIn, checkOut timec.Date, quantity int) error
+	ReleaseInventory(ctx context.Context, roomID string, checkIn, checkOut timec.Date, quantity int) error
 }
