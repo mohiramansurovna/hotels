@@ -5,7 +5,7 @@ import {
   listChatSessions,
   sendChatMessage,
 } from '@/features/chat/api/chat.api'
-import type { ChatSession } from '@/features/chat/api/chat.schema'
+import type { ChatMessageRecord, ChatSession, ChatUI } from '@/features/chat/api/chat.schema'
 import { HttpError } from '@/shared/api/http.client'
 import { Alert, AlertDescription } from '@/shared/components/ui/alert.component'
 import { Button } from '@/shared/components/ui/button.component'
@@ -17,16 +17,35 @@ import {
   SelectValue,
 } from '@/shared/components/ui/select.component'
 import { Textarea } from '@/shared/components/ui/textarea.component'
+import { ToolResult } from './tool-result.component'
 
 type ChatMessage = {
-  role: 'user' | 'assistant'
+  role: 'user' | 'assistant' | 'tool'
   text: string
+  ui?: ChatUI
 }
 
 type ChatSidebarProps = {
   open: boolean
   accessToken: string | null
   onClose: () => void
+}
+
+function toChatMessages(records: ChatMessageRecord[]): ChatMessage[] {
+  const result: ChatMessage[] = []
+  for (const record of records) {
+    if (record.role === 'tool') {
+      if (record.ui) result.push({ role: 'tool', text: '', ui: record.ui })
+      continue
+    }
+
+    result.push({
+      role: record.role,
+      text: record.content,
+      ...(record.ui ? { ui: record.ui } : {}),
+    })
+  }
+  return result
 }
 
 function getChatErrorMessage(error: unknown) {
@@ -107,6 +126,13 @@ export function ChatSidebar({ open, accessToken, onClose }: ChatSidebarProps) {
       setSessionId(response.session_id)
       setMessages((current) => [...current, { role: 'assistant', text: response.reply }])
       setSessionsRevision((revision) => revision + 1)
+      try {
+        const session = await getChatSession(response.session_id, accessToken)
+        setMessages(toChatMessages(session.messages))
+        setSessionLoadError(null)
+      } catch (cause) {
+        setSessionLoadError(getChatErrorMessage(cause))
+      }
     } catch (cause) {
       setError(getChatErrorMessage(cause))
     } finally {
@@ -135,13 +161,7 @@ export function ChatSidebar({ open, accessToken, onClose }: ChatSidebarProps) {
       const result = await getChatSession(nextSessionID, accessToken)
       if (sessionRequestRef.current !== requestID) return
       setSessionId(result.session_id)
-      setMessages(
-        result.messages
-          .flatMap((message) => {
-            if (message.role !== 'user' && message.role !== 'assistant') return []
-            return [{ role: message.role, text: message.content }]
-          }),
-      )
+      setMessages(toChatMessages(result.messages))
     } catch (cause) {
       if (sessionRequestRef.current === requestID) {
         setSessionLoadError(getChatErrorMessage(cause))
@@ -253,15 +273,30 @@ export function ChatSidebar({ open, accessToken, onClose }: ChatSidebarProps) {
               key={`${index}-${message.role}`}
               className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
             >
-              <p
-                className={`max-w-[88%] whitespace-pre-wrap rounded-2xl px-3.5 py-2.5 text-sm leading-6 ${
-                  message.role === 'user'
-                    ? 'rounded-br-sm bg-primary text-primary-foreground'
-                    : 'rounded-bl-sm bg-muted text-foreground'
-                }`}
-              >
-                {message.text}
-              </p>
+              {message.role === 'tool' && message.ui ? (
+                <div className="w-full max-w-[88%]">
+                  <ToolResult ui={message.ui} />
+                </div>
+              ) : (
+                <div className="flex max-w-[88%] flex-col items-start gap-2">
+                  {message.text && (
+                    <p
+                      className={`whitespace-pre-wrap rounded-2xl px-3.5 py-2.5 text-sm leading-6 ${
+                        message.role === 'user'
+                          ? 'rounded-br-sm bg-primary text-primary-foreground'
+                          : 'rounded-bl-sm bg-muted text-foreground'
+                      }`}
+                    >
+                      {message.text}
+                    </p>
+                  )}
+                  {message.ui && (
+                    <div className="w-full">
+                      <ToolResult ui={message.ui} />
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
           ))
         )}
