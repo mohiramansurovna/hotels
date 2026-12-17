@@ -58,7 +58,7 @@ func SearchHotelsQueryFromValues(values url.Values) (SearchHotelsQueryDTO, error
 	return dto, nil
 }
 
-func (dto SearchHotelsQueryDTO) Validate() error {
+func (dto SearchHotelsQueryDTO) ValidateHotel() error {
 	if err := validateStruct(dto); err != nil {
 		return err
 	}
@@ -77,7 +77,7 @@ func (dto SearchHotelsQueryDTO) Validate() error {
 }
 
 func (dto SearchHotelsQueryDTO) ToFilters() (hotels.SearchFilters, error) {
-	if err := dto.Validate(); err != nil {
+	if err := dto.ValidateHotel(); err != nil {
 		return hotels.SearchFilters{}, err
 	}
 

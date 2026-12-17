@@ -20,7 +20,7 @@ type Client struct {
 // Pass tools if your assistant supports function calling, or nil for text-only.
 func NewClient(ctx context.Context, apiKey, model string, tools []*genai.Tool) (*Client, error) {
 	if model == "" {
-		model = "gemini-2.5-flash"
+		model = "gemini-3.5-flash-lite"
 	}
 
 	sdk, err := genai.NewClient(ctx, &genai.ClientConfig{
