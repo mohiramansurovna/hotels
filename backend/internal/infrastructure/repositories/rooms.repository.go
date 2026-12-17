@@ -2,6 +2,7 @@ package repositories
 
 import (
 	"context"
+	"errors"
 	"log"
 	"time"
 
@@ -21,6 +22,46 @@ var _ rooms.IRepository = (*RoomsRepository)(nil)
 
 func NewRoomsRepository(pool *pgxpool.Pool) *RoomsRepository {
 	return &RoomsRepository{pool: pool}
+}
+
+func (r *RoomsRepository) FindByID(ctx context.Context, id string) (rooms.Room, error) {
+	rows, err := r.pool.Query(ctx, `SELECT * FROM room_types WHERE id = $1`, id)
+	if err != nil {
+		return rooms.Room{}, err
+	}
+
+	row, err := pgx.CollectOneRow(rows, pgx.RowToStructByName[roomRow])
+	if errors.Is(err, pgx.ErrNoRows) {
+		return rooms.Room{}, rooms.ErrNotFound
+	}
+	if err != nil {
+		return rooms.Room{}, err
+	}
+
+	return toRoomDomain(row), nil
+}
+
+func (r *RoomsRepository) IsAvailable(ctx context.Context, roomID string, checkIn, checkOut timec.Date) (bool, error) {
+	var available bool
+	err := r.pool.QueryRow(ctx, `
+		SELECT COUNT(i.date) = ($3::date - $2::date)
+			AND COALESCE(MIN(i.total_inventory - i.total_reserved), 0) >= 1
+		FROM room_types r
+		LEFT JOIN room_type_inventory i
+			ON i.room_type_id = r.id
+			AND i.date >= $2
+			AND i.date < $3
+		WHERE r.id = $1
+		GROUP BY r.id
+	`, roomID, checkIn.Value, checkOut.Value).Scan(&available)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return false, rooms.ErrNotFound
+	}
+	if err != nil {
+		return false, err
+	}
+
+	return available, nil
 }
 
 func (r *RoomsRepository) ListByHotelID(ctx context.Context, hotelID string) ([]rooms.Room, error) {
