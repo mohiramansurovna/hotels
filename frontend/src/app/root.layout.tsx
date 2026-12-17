@@ -1,7 +1,8 @@
 import { useLayoutEffect, useState } from 'react'
-import { Moon, Sun } from 'lucide-react'
+import { MessageCircle, Moon, Sun } from 'lucide-react'
 import { Link, Outlet, ScrollRestoration } from 'react-router-dom'
 import { useAuth } from '@/features/auth/auth.context'
+import { ChatSidebar } from '@/features/chat/components/chat-sidebar.component'
 import { Button } from '@/shared/components/ui/button.component'
 
 type Theme = 'light' | 'dark'
@@ -15,6 +16,7 @@ function getInitialTheme(): Theme {
 export function RootLayout() {
   const { accessToken, signOut } = useAuth()
   const [theme, setTheme] = useState<Theme>(getInitialTheme)
+  const [chatOpen, setChatOpen] = useState(false)
 
   useLayoutEffect(() => {
     document.documentElement.dataset.theme = theme
@@ -44,7 +46,10 @@ export function RootLayout() {
               <Button
                 variant="ghost"
                 className="text-primary-foreground hover:bg-primary-foreground/15"
-                onClick={signOut}
+                onClick={() => {
+                  setChatOpen(false)
+                  signOut()
+                }}
               >
                 Sign out
               </Button>
@@ -56,6 +61,20 @@ export function RootLayout() {
               className="ml-auto text-primary-foreground hover:bg-primary-foreground/15"
             >
               <Link to="/sign-in">Sign in</Link>
+            </Button>
+          )}
+          {accessToken && (
+            <Button
+              variant="ghost"
+              size="icon"
+              className="text-primary-foreground hover:bg-primary-foreground/15"
+              aria-label={chatOpen ? 'Close chat' : 'Open chat'}
+              aria-controls="chat-sidebar"
+              aria-expanded={chatOpen}
+              title={chatOpen ? 'Close chat' : 'Open chat'}
+              onClick={() => setChatOpen((open) => !open)}
+            >
+              <MessageCircle />
             </Button>
           )}
           <Button
@@ -71,9 +90,17 @@ export function RootLayout() {
           </Button>
         </div>
       </header>
-      <main className="flex-1">
-        <Outlet />
-      </main>
+      <div className="flex min-h-0 flex-1">
+        <main className="min-w-0 flex-1">
+          <Outlet />
+        </main>
+        <ChatSidebar
+          key={accessToken ? 'authenticated' : 'anonymous'}
+          open={chatOpen && Boolean(accessToken)}
+          accessToken={accessToken}
+          onClose={() => setChatOpen(false)}
+        />
+      </div>
       <ScrollRestoration />
     </div>
   )

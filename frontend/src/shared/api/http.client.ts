@@ -79,3 +79,31 @@ export async function httpPut(path: string, body: unknown, token: string): Promi
 
   return response.json()
 }
+
+export async function httpPost(path: string, body: unknown, token: string): Promise<unknown> {
+  let response: Response
+  try {
+    response = await fetch(`${env.apiUrl}${path}`, {
+      method: 'POST',
+      headers: {
+        Accept: 'application/json',
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(body),
+    })
+  } catch (cause) {
+    throw new HttpError(
+      0,
+      cause instanceof DOMException && cause.name === 'AbortError'
+        ? 'Request was cancelled.'
+        : "Can't reach the server. Check your connection and try again.",
+    )
+  }
+
+  if (!response.ok) {
+    throw new HttpError(response.status, await readErrorMessage(response))
+  }
+
+  return response.json()
+}
