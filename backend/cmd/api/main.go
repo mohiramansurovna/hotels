@@ -12,6 +12,7 @@ import (
 	"github.com/mohiramansurovna/hotels/backend/internal/application/catalog"
 	"github.com/mohiramansurovna/hotels/backend/internal/application/chat"
 	"github.com/mohiramansurovna/hotels/backend/internal/application/identity"
+	"github.com/mohiramansurovna/hotels/backend/internal/application/order"
 	"github.com/mohiramansurovna/hotels/backend/internal/infrastructure/cognito"
 	"github.com/mohiramansurovna/hotels/backend/internal/infrastructure/db"
 	"github.com/mohiramansurovna/hotels/backend/internal/infrastructure/gemini"
@@ -68,6 +69,13 @@ func main() {
 	bookingService := booking.NewBookingService(bookingsRepo)
 	bookingsController := controllers.NewBookingsController(createBookingUseCase, bookingService, middleware.Auth(provider))
 
+	//ORDERS
+	ordersRepo := repositories.NewOrdersRepository(pool)
+	createOrderTxRunner := db.NewTxRunner(pool)
+	createOrderUseCase := order.NewCreateOrderUseCase(ordersRepo, usersRepo, bookingsRepo, createOrderTxRunner)
+	ordersService := order.NewOrdersService(ordersRepo, usersRepo)
+	ordersController := controllers.NewOrdersController(createOrderUseCase, ordersService, middleware.Auth(provider))
+
 	//CHAT
 	geminiAPIKey := os.Getenv("GEMINI_API_KEY")
 	if geminiAPIKey == "" {
@@ -85,7 +93,7 @@ func main() {
 
 	srv := &http.Server{
 		Addr:              ":" + os.Getenv("APP_PORT"),
-		Handler:           newRouter(healthController, catalogController, bookingsController, identityController, chatController),
+		Handler:           newRouter(healthController, catalogController, bookingsController, identityController, chatController, ordersController),
 		ReadHeaderTimeout: time.Second * 5,
 	}
 
@@ -104,12 +112,13 @@ func loadEnv() {
 	}
 }
 
-func newRouter(hc *controllers.HealthController, cc *controllers.CatalogController, bc *controllers.BookingsController, ic *controllers.IdentityController, chc *controllers.ChatController) *http.ServeMux {
+func newRouter(hc *controllers.HealthController, cc *controllers.CatalogController, bc *controllers.BookingsController, ic *controllers.IdentityController, chc *controllers.ChatController, oc *controllers.OrdersController) *http.ServeMux {
 	mux := http.NewServeMux()
 	cc.Routes(mux)
 	hc.Routes(mux)
 	bc.Routes(mux)
 	ic.Routes(mux)
 	chc.Routes(mux)
+	oc.Routes(mux)
 	return mux
 }

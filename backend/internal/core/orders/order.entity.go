@@ -1,6 +1,10 @@
 package orders
 
-import "time"
+import (
+	"time"
+
+	"github.com/mohiramansurovna/hotels/backend/internal/core/bookings"
+)
 
 type Status string
 
@@ -25,4 +29,36 @@ type Order struct {
 	PaidAt           time.Time
 	CreatedAt        time.Time
 	UpdatedAt        time.Time
+}
+
+type NewOrderParams struct {
+	UserID           string
+	Booking          bookings.Booking
+	GuestFirstName   string
+	GuestLastName    string
+	GuestPhoneNumber string
+	GuestEmail       string
+	Amount           int64
+}
+
+func NewOrder(o NewOrderParams) (*Order, error) {
+
+	if o.UserID != o.Booking.UserID {
+		return &Order{}, ErrInvalidUser
+	}
+
+	if o.Amount != o.Booking.TotalPrice {
+		return &Order{}, ErrInvalidAmount
+	}
+
+	return &Order{
+		UserID:           o.UserID,
+		BookingID:        o.Booking.ID,
+		GuestFirstName:   o.GuestFirstName,
+		GuestLastName:    o.GuestLastName,
+		GuestPhoneNumber: o.GuestPhoneNumber,
+		GuestEmail:       o.GuestEmail,
+		Status:           StatusCreated,
+		Amount:           o.Amount,
+	}, nil
 }

@@ -38,7 +38,7 @@ func (c *BookingsController) Routes(mux *http.ServeMux) {
 func (c *BookingsController) findByID(w http.ResponseWriter, r *http.Request) {
 	result, err := c.bookingService.FindByID(r.Context(), r.PathValue("id"))
 	if err != nil {
-		writeDomainError(w, err)
+		writeBookingsDomainError(w, err)
 		return
 	}
 
@@ -53,7 +53,7 @@ func (c *BookingsController) createBooking(w http.ResponseWriter, r *http.Reques
 		return
 	}
 
-	in, err := req.ToInput()
+	in, err := req.ToInputBooking()
 	if err != nil {
 		httputils.WriteValidationError(w, err)
 		return
@@ -62,14 +62,14 @@ func (c *BookingsController) createBooking(w http.ResponseWriter, r *http.Reques
 	user := users.User{CognitoSub: middleware.Sub(r.Context())}
 	result, err := c.createBookingUseCase.Execute(r.Context(), user, in)
 	if err != nil {
-		writeDomainError(w, err)
+		writeBookingsDomainError(w, err)
 		return
 	}
 
 	httputils.WriteJson(w, http.StatusCreated, presenters.BookingsWithItemsPresenter(result))
 }
 
-func writeDomainError(w http.ResponseWriter, err error) {
+func writeBookingsDomainError(w http.ResponseWriter, err error) {
 	switch {
 	case errors.Is(err, bookings.ErrInvalidDates),
 		errors.Is(err, bookings.ErrInvalidQuantity),

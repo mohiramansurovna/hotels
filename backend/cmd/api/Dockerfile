@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 
-ARG GO_VERSION=1.27
+ARG GO_VERSION=1.27.4
 
 # ---- build ----
 FROM golang:${GO_VERSION}-alpine AS build

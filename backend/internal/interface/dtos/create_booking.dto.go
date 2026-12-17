@@ -17,12 +17,12 @@ type CreateBookingItemDTO struct {
 	Children   int    `json:"children" validate:"gte=0,lte=32767"`
 }
 
-func (dto CreateBookingDTO) Validate() error {
+func (dto CreateBookingDTO) ValidateBooking() error {
 	return validateStruct(dto)
 }
 
-func (dto CreateBookingDTO) ToInput() (booking.CreateBookingInput, error) {
-	if err := dto.Validate(); err != nil {
+func (dto CreateBookingDTO) ToInputBooking() (booking.CreateBookingInput, error) {
+	if err := dto.ValidateBooking(); err != nil {
 		return booking.CreateBookingInput{}, err
 	}
 
