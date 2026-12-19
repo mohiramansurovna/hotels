@@ -14,9 +14,10 @@ const (
 )
 
 type ToolCall struct {
-	ID   string
-	Name string
-	Args json.RawMessage
+	ID               string
+	Name             string
+	Args             json.RawMessage
+	ThoughtSignature []byte
 }
 
 type UIType string

@@ -125,6 +125,7 @@ func toGenAIContents(msgs []ports.LLMMessage) ([]*genai.Content, error) {
 					return nil, fmt.Errorf("unmarshal tool args for %s: %w", tc.Name, err)
 				}
 				parts = append(parts, &genai.Part{
+					ThoughtSignature: tc.ThoughtSignature,
 					FunctionCall: &genai.FunctionCall{
 						ID:   tc.ID,
 						Name: tc.Name,
@@ -172,10 +173,15 @@ func fromGenAIResponse(resp *genai.GenerateContentResponse) (ports.LLMResponse, 
 	var out ports.LLMResponse
 	out.Text = resp.Text()
 
-	for i, fc := range resp.FunctionCalls() {
+	for _, part := range resp.Candidates[0].Content.Parts {
+		if part == nil || part.FunctionCall == nil {
+			continue
+		}
+
+		fc := part.FunctionCall
 		id := fc.ID
 		if id == "" {
-			id = fmt.Sprintf("call_%s_%d", fc.Name, i)
+			id = fmt.Sprintf("call_%s_%d", fc.Name, len(out.ToolCalls))
 		}
 
 		argsBytes, err := json.Marshal(fc.Args)
@@ -184,9 +190,10 @@ func fromGenAIResponse(resp *genai.GenerateContentResponse) (ports.LLMResponse, 
 		}
 
 		out.ToolCalls = append(out.ToolCalls, chats.ToolCall{
-			ID:   id,
-			Name: fc.Name,
-			Args: json.RawMessage(argsBytes),
+			ID:               id,
+			Name:             fc.Name,
+			Args:             json.RawMessage(argsBytes),
+			ThoughtSignature: part.ThoughtSignature,
 		})
 	}
 

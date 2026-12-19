@@ -7,6 +7,7 @@ import (
 	"github.com/mohiramansurovna/hotels/backend/internal/core/users"
 )
 
+// TODO: add more details + examples
 func buildSystemPrompt(now time.Time, user users.User) string {
 	return fmt.Sprintf(`You are the assistant of a hotel booking platform. Today is %s. The user is signed in as %s.
 

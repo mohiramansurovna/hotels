@@ -83,8 +83,10 @@ func (c *ChatController) sendMessage(w http.ResponseWriter, r *http.Request) {
 
 func writeChatError(w http.ResponseWriter, err error) {
 	switch {
-	case errors.Is(err, chats.ErrSessionNotFound), errors.Is(err, users.ErrUserNotFound):
+	case errors.Is(err, chats.ErrSessionNotFound):
 		httputils.WriteError(w, http.StatusNotFound, err.Error())
+	case errors.Is(err, users.ErrUserNotFound):
+		httputils.WriteError(w, http.StatusForbidden, "Complete your account profile before using chat.")
 	case errors.Is(err, chats.ErrEmptyReply), errors.Is(err, chats.ErrToolCallLimit):
 		slog.Error("chat request failed", "err", err)
 		httputils.WriteError(w, http.StatusBadGateway, "chat service could not complete the request")

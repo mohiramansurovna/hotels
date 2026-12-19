@@ -52,6 +52,7 @@ function getChatErrorMessage(error: unknown) {
   if (error instanceof HttpError) {
     if (error.status === 0) return "Can't reach the chat service. Check your connection and try again."
     if (error.status === 401) return 'Your sign-in has expired. Sign in again to continue chatting.'
+    if (error.status === 403) return 'Complete your account profile before using chat.'
     if (error.status === 404) return 'This chat session is no longer available. Start a new chat.'
     if (error.status >= 500) return 'The hotel assistant is temporarily unavailable. Please try again shortly.'
     return error.message
@@ -165,6 +166,7 @@ export function ChatSidebar({ open, accessToken, onClose }: ChatSidebarProps) {
     } catch (cause) {
       if (sessionRequestRef.current === requestID) {
         setSessionLoadError(getChatErrorMessage(cause))
+        if (cause instanceof HttpError && cause.status === 404) setSessionId(null)
       }
     } finally {
       if (sessionRequestRef.current === requestID) setIsLoadingSession(false)
